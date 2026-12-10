@@ -125,6 +125,8 @@ p{margin:0 0 1em}
 .pkg ul{list-style:none;padding:0;margin:0 0 1rem;font-size:.86rem;color:#d3c9e6;flex:1}
 .pkg li{padding-inline-start:1.2rem;position:relative;margin-bottom:.3rem}
 .pkg li::before{content:"✓";position:absolute;inset-inline-start:0;color:var(--gold);font-weight:800}
+.pkg li.tbc{color:#c9b8e6}
+.pkg li.tbc::before{content:"…";color:#c9b8e6}
 .pkg .btn{width:100%}
 
 /* gallery */
@@ -554,13 +556,13 @@ const PACKAGES = [
                    en: { n: "Starter", p: "1,000", inc: ["Seating for 10 children", "Clown", "Mascot", "DJ", "Face painting", "Games"] } },
   { id: "golden", ar: { n: "Golden", p: "1,600 – 1,800", inc: ["ثيم وخلفية بسيطة", "بالونات", "حامل كيك", "جلوس", "مهرج", "شخصية كرتونية", "دي جي", "رسم على الوجه", "ألعاب وهدايا"] },
                   en: { n: "Golden", p: "1,600 – 1,800", inc: ["Simple theme and backdrop", "Balloons", "Cake stand", "Seating", "Clown", "Mascot", "DJ", "Face painting", "Games and giveaways"] } },
-  { id: "premier", ar: { n: "Premier", p: "2,300", inc: ["السعر من الملف القديم", "محتويات الباقة لسه ما تأكدت"] },
-                   en: { n: "Premier", p: "2,300", inc: ["Price from the old draft", "Inclusions still to be confirmed"] } },
+  { id: "premier", ar: { n: "Premier", p: "2,300", inc: ["محتويات الباقة لسه ما تأكدت"] },
+                   en: { n: "Premier", p: "2,300", inc: ["Inclusions to be confirmed"] } },
   { id: "royal", feat: true, ar: { n: "Royal Platinum", p: "3,500", inc: ["ثلاث خلفيات", "جلوس بريميوم", "حاملين كيك", "إشراف", "مهرج", "شخصيات كرتونية", "دي جي", "رسم على الوجه", "رقص", "ماكينة فقاعات", "ماكينتين حلويات", "هدايا", "نطاطة أو زحليقة كبيرة"] },
                    en: { n: "Royal Platinum", p: "3,500", inc: ["Three backdrops", "Premium seating", "Two cake stands", "Supervision", "Clown", "Mascots", "DJ", "Face painting", "Dancing", "Bubble machine", "Two treat machines", "Giveaways", "Large inflatable or slide"] } },
   { id: "luxury", ar: { n: "Luxury", p: "5,000", inc: ["منظمة حفلات", "مود بورد", "دعوة إلكترونية", "سجادة حمراء", "كرسي ملكي", "تفاصيل بالاسم", "ركن تصوير", "فيديو هايلايت", "هدايا", "أربع محطات حلويات", "أربع ساعات"] },
                    en: { n: "Luxury", p: "5,000", inc: ["Party planner", "Mood board", "E-invitation", "Red carpet", "Throne", "Personalised details", "Photo corner", "Highlight video", "Giveaways", "Four treat stations", "Four hours"] } },
-  { id: "ultra", ar: { n: "Ultra-luxury", p: "7,500", inc: ["ساحر محترف لمدة ساعة", "قائمة الباقة النهائية لسه ما تأكدت"] },
+  { id: "ultra", ar: { n: "Ultra-luxury", p: "7,500", inc: ["ساحر محترف لمدة ساعة", "باقي قائمة الباقة لسه ما تأكدت"] },
                    en: { n: "Ultra-luxury", p: "7,500", inc: ["Professional magician for one hour", "Final package list still to be confirmed"] } }
 ];
 
@@ -622,7 +624,7 @@ const GALLERY = [
         "<h3>" + c.n + "</h3>" +
         '<div class="price">' + c.p + " <small>" + d.currency + "</small></div>" +
         '<span class="est">' + d.est + "</span>" +
-        "<ul>" + c.inc.map(function (i) { return "<li>" + i + "</li>"; }).join("") + "</ul>" +
+        "<ul>" + c.inc.map(function (i) { return '<li class="' + (/تأكدت|to be confirmed/i.test(i) ? "tbc" : "") + '">' + i + "</li>"; }).join("") + "</ul>" +
         '<button class="btn gold" type="button" data-pkg="' + p.id + '">' + d.askPkg + "</button></article>";
     }).join("");
     document.querySelectorAll("[data-pkg]").forEach(function (b) {

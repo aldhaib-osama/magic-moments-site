@@ -952,9 +952,8 @@ const GALLERY = [
       ? (ar ? "تم التعديل: " : "Updated: ") + changed.map(function (c) { return slotLabel(c[0]) + ": " + c[1]; }).join(" • ") + "\n"
       : "";
     if (!state.theme) {
-      ["مهرج", "ديزني", "أميرات", "princess", "disney", "clown", "سبايدر", "spider", "فقاعات", "ذهبي", "وردي", "gold", "pink"].forEach(function (th) {
-        if (s.indexOf(th) > -1 && !state.theme) state.theme = th;
-      });
+      var tm = s.match(/(مهرج|ديزني|أميرات|princess|disney|clown|سبايدر|spider|فقاعات|ذهبي|وردي)|(^|[^a-z])(gold|pink)([^a-z]|$)/);
+      if (tm) state.theme = tm[1] || tm[3];
     }
 
     /* safety and policy branches first */
@@ -1002,6 +1001,17 @@ const GALLERY = [
       return ar
         ? "آسفين على ده. بحوّل الموضوع للمدير مع تفاصيل الحجز، وهو بيراجعه ويرد عليك. تقدر تكتب لي رقم الحجز أو التاريخ؟"
         : "I'm sorry about that. I'm passing this to the manager with the booking details to review and reply. Could you share the booking reference or date?";
+    }
+    if (has(["الفرق بين", "الفرق ما بين", "الفرق ايه", "difference between", "compare the packages", "compare packages", "which package is better", "فرق السعر"])) {
+      var steps = [];
+      for (var si = 1; si < PACKAGES.length; si++) {
+        var lo = PACKAGES[si - 1][lang].inc, hi = PACKAGES[si][lang].inc;
+        var add = hi.filter(function (i) { return lo.indexOf(i) === -1; }).slice(0, 3);
+        steps.push(PACKAGES[si][lang].n + " (" + PACKAGES[si][lang].p + ")" + (add.length ? ": + " + add.join(", ") : ""));
+      }
+      return noRepeat([ar
+        ? "كل باقة بتزود على اللي قبلها. الترتيب والأرقام من الملف القديم وبتتأكد في العرض الرسمي: " + steps.join(" | ") + ". تحب أفتح لك باقة معينة بتفاصيلها؟"
+        : "Each package adds to the one before it. The order and figures come from the old file and are confirmed in the official quote: " + steps.join(" | ") + ". Shall I open one of them with its full list?"]);
     }
     if (has(["what's included", "what is included", "inclusions", "what do i get", "المحتويات", "المحتوى", "بيتشمل", "يشمل", "ايه اللي في", "إيه اللي في"])) {
       var pk = null;

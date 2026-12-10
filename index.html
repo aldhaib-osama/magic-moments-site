@@ -1004,10 +1004,13 @@ const GALLERY = [
     }
     if (has(["الفرق بين", "الفرق ما بين", "الفرق ايه", "difference between", "compare the packages", "compare packages", "which package is better", "فرق السعر"])) {
       var steps = [];
-      for (var si = 1; si < PACKAGES.length; si++) {
-        var lo = PACKAGES[si - 1][lang].inc, hi = PACKAGES[si][lang].inc;
+      var rel = PACKAGES.filter(function (pk) {
+        return pk[lang].inc.join(" ").indexOf(lang === "ar" ? "لسه ما تأكدت" : "to be confirmed") === -1;
+      });
+      for (var si = 1; si < rel.length; si++) {
+        var lo = rel[si - 1][lang].inc, hi = rel[si][lang].inc;
         var add = hi.filter(function (i) { return lo.indexOf(i) === -1; }).slice(0, 3);
-        steps.push(PACKAGES[si][lang].n + " (" + PACKAGES[si][lang].p + ")" + (add.length ? ": + " + add.join(", ") : ""));
+        steps.push(rel[si][lang].n + " (" + rel[si][lang].p + ")" + (add.length ? ": + " + add.join(", ") : ""));
       }
       return noRepeat([ar
         ? "كل باقة بتزود على اللي قبلها. الترتيب والأرقام من الملف القديم وبتتأكد في العرض الرسمي: " + steps.join(" | ") + ". تحب أفتح لك باقة معينة بتفاصيلها؟"

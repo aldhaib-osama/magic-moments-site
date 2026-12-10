@@ -852,7 +852,7 @@ const GALLERY = [
     [/(خطوب|engagement)/, "خطوبة", "an engagement"],
     [/(عرس|زفاف|wedding)/, "عرس", "a wedding"],
     [/(حنة|حنه|henna)/, "ليلة حنة", "a henna night"],
-    [/(شرك|corporate|company)/, "مناسبة شركة", "a corporate event"],
+    [/(شرك|corporate|office party|company (event|party))/, "مناسبة شركة", "a corporate event"],
     [/(وطني|national day)/, "اليوم الوطني", "National Day"],
     [/(حفل|مناسب|احتفال|لمّة|لمة|تجميع|party|event|celebrat|occasion|gather)/, "مناسبة", "a celebration"]
   ];
@@ -958,7 +958,7 @@ const GALLERY = [
     }
 
     /* safety and policy branches first */
-    if (has(["بلاش تبعت", "وقف الرسائل", "مش عايزة رسائل", "الغاء الاشتراك", "إلغاء الاشتراك", "unsubscribe", "opt out"])) {
+    if (/(^|\s)(stop|unsubscribe|opt out)(\s|$)/.test(s) || has(["بلاش تبعت", "وقف الرسائل", "مش عايزة رسائل", "الغاء الاشتراك", "إلغاء الاشتراك", "لا تبعت", "متبعتش"])) {
       return ar
         ? "تمام، مش حبعت لك رسائل تانية. لو احتجتني في أي وقت أنا هنا."
         : "Understood, I won't send you more messages. I'm here whenever you need me.";

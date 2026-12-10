@@ -786,14 +786,14 @@ const GALLERY = [
   var MONTH_RE = /(يناير|فبراير|مارس|أبريل|ابريل|مايو|يونيو|يوليو|أغسطس|اغسطس|سبتمبر|أكتوبر|اكتوبر|نوفمبر|ديسمبر|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/;
   var RELDATE_RE = /(بعد بكرة|بعد بكره|بكرة|بكره|الأسبوع الجاي|الاسبوع الجاي|الأسبوع القادم|الاسبوع القادم|الشهر الجاي|الشهر القادم|next week|next month|tomorrow)/;
   var PLACES = [
-    ["دبي", ["دبي", "دبى", "dubai"]],
-    ["عجمان", ["عجمان", "ajman"]],
-    ["الشارقة", ["الشارقة", "الشارقه", "sharjah"]],
-    ["أبوظبي", ["أبوظبي", "ابوظبي", "أبو ظبي", "ابو ظبي", "abu dhabi"]],
-    ["رأس الخيمة", ["رأس الخيمة", "راس الخيمة", "ras al khaimah", "ras al"]],
-    ["الفجيرة", ["الفجيرة", "الفجيره", "fujairah"]],
-    ["أم القيوين", ["أم القيوين", "ام القيوين", "umm al quwain", "umm al"]],
-    ["خارج الإمارات", ["خارج الإمارات", "خارج الامارات", "outside the uae", "outside uae"]]
+    ["دبي", "Dubai", ["دبي", "دبى", "dubai"]],
+    ["عجمان", "Ajman", ["عجمان", "ajman"]],
+    ["الشارقة", "Sharjah", ["الشارقة", "الشارقه", "sharjah"]],
+    ["أبوظبي", "Abu Dhabi", ["أبوظبي", "ابوظبي", "أبو ظبي", "ابو ظبي", "abu dhabi"]],
+    ["رأس الخيمة", "Ras Al Khaimah", ["رأس الخيمة", "راس الخيمة", "ras al khaimah", "ras al"]],
+    ["الفجيرة", "Fujairah", ["الفجيرة", "الفجيره", "fujairah"]],
+    ["أم القيوين", "Umm Al Quwain", ["أم القيوين", "ام القيوين", "umm al quwain", "umm al"]],
+    ["خارج الإمارات", "Outside the UAE", ["خارج الإمارات", "خارج الامارات", "outside the uae", "outside uae"]]
   ];
   var OCC = [
     [/(عيد\s*ميلاد|birthday)/, "عيد ميلاد", "a birthday"],
@@ -809,8 +809,12 @@ const GALLERY = [
   function findDate(s) {
     var m = s.match(/(\d{1,2})\s*[\/\-.]\s*(\d{1,2})(\s*[\/\-.]\s*\d{2,4})?/);
     if (m) return m[0].replace(/\s+/g, "");
-    m = s.match(/(\d{1,2})\s*(?:من\s*)?(?:شهر\s*)?(يناير|فبراير|مارس|أبريل|ابريل|مايو|يونيو|يوليو|أغسطس|اغسطس|سبتمبر|أكتوبر|اكتوبر|نوفمبر|ديسمبر|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/);
-    if (m) return m[1] + " " + m[2];
+    m = s.match(/(\d{1,2})\s*(?:من\s*)?(?:شهر\s*)?(يناير|فبراير|مارس|أبريل|ابريل|مايو|يونيو|يوليو|أغسطس|اغسطس|سبتمبر|أكتوبر|اكتوبر|نوفمبر|ديسمبر|january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sep|oct|nov|dec)/);
+    if (m) {
+      var mon = m[2];
+      if (/^[a-z]/.test(mon)) mon = mon.charAt(0).toUpperCase() + mon.slice(1);
+      return m[1] + " " + mon;
+    }
     m = s.match(RELDATE_RE);
     if (m) return m[0];
     return "";
@@ -825,7 +829,7 @@ const GALLERY = [
   function findPlace(s) {
     for (var i = 0; i < PLACES.length; i++) {
       for (var j = 0; j < PLACES[i][1].length; j++) {
-        if (s.indexOf(PLACES[i][1][j]) > -1) return PLACES[i][0];
+        if (s.indexOf(PLACES[i][2][j]) > -1) return lang === "ar" ? PLACES[i][0] : PLACES[i][1];
       }
     }
     return "";
@@ -934,7 +938,7 @@ const GALLERY = [
         ? "قاعدتنا في النعيمية بعجمان، وبنشتغل في كل الإمارات." + askTail()
         : "Our base is in Al Nuaimiya, Ajman, and we work across the UAE." + askTail();
     }
-    if (has(["شكرا", "تمام", "مشكور", "thanks", "thank you", "ok"])) {
+    if (has(["شكرا", "تمام", "مشكور", "thanks", "thank you"])) {
       return ar
         ? "العفو." + askTail()
         : "You're welcome." + askTail();

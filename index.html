@@ -834,6 +834,10 @@ const GALLERY = [
     }
     return "";
   }
+  function slotLabel(k) {
+    var d = t();
+    return k === "type" ? d.fType : k === "date" ? d.fDate : k === "place" ? d.fPlace : d.fGuests;
+  }
   function missingList() {
     var ar = lang === "ar", m = [];
     if (!state.type) m.push(ar ? "المناسبة" : "the occasion");
@@ -870,17 +874,26 @@ const GALLERY = [
     var s = normDigits(raw).toLowerCase().trim();
     var ar = lang === "ar";
     var has = function (words) { return words.some(function (w) { return s.indexOf(w) > -1; }); };
-    var got = [];
+    var got = [], changed = [];
 
-    /* capture every detail this one message gives, in a single pass */
-    var dv = findDate(s); if (dv && !state.date) { state.date = dv; got.push("date"); }
-    var gv = findGuests(s); if (gv && !state.guests) { state.guests = gv; got.push("guests"); }
-    var pv = findPlace(s); if (pv && !state.place) { state.place = pv; got.push("place"); }
-    if (!state.type) {
-      for (var oi = 0; oi < OCC.length; oi++) {
-        if (OCC[oi][0].test(s)) { state.type = ar ? OCC[oi][1] : OCC[oi][2]; got.push("type"); break; }
+    /* capture every detail this one message gives, in one pass; a new value replaces an old one */
+    var dv = findDate(s);
+    if (dv) { if (!state.date) { state.date = dv; got.push("date"); } else if (state.date !== dv) { changed.push(["date", dv]); state.date = dv; } }
+    var gv = findGuests(s);
+    if (gv) { if (!state.guests) { state.guests = gv; got.push("guests"); } else if (String(state.guests) !== String(gv)) { changed.push(["guests", gv]); state.guests = gv; } }
+    var pv = findPlace(s);
+    if (pv) { if (!state.place) { state.place = pv; got.push("place"); } else if (state.place !== pv) { changed.push(["place", pv]); state.place = pv; } }
+    for (var oi = 0; oi < OCC.length; oi++) {
+      if (OCC[oi][0].test(s)) {
+        var tnew = ar ? OCC[oi][1] : OCC[oi][2];
+        if (!state.type) { state.type = tnew; got.push("type"); }
+        else if (tnew !== state.type && tnew !== (ar ? "مناسبة" : "a celebration")) { changed.push(["type", tnew]); state.type = tnew; }
+        break;
       }
     }
+    var upd = changed.length
+      ? (ar ? "تم التعديل: " : "Updated: ") + changed.map(function (c) { return slotLabel(c[0]) + ": " + c[1]; }).join(" • ") + "\n"
+      : "";
     if (!state.theme) {
       ["مهرج", "ديزني", "أميرات", "princess", "disney", "clown", "سبايدر", "spider", "فقاعات", "ذهبي", "وردي", "gold", "pink"].forEach(function (th) {
         if (s.indexOf(th) > -1 && !state.theme) state.theme = th;
@@ -963,7 +976,7 @@ const GALLERY = [
     }
 
     if (miss.length) {
-      return notedLine() + (ar ? "ناقصني " : "I still need ") + miss.join(ar ? " و" : " and ") + ".";
+      return upd + notedLine() + (ar ? "ناقصني " : "I still need ") + miss.join(ar ? " و" : " and ") + ".";
     }
 
     var r = recommend(state.guests);
@@ -971,14 +984,14 @@ const GALLERY = [
       var p1 = PACKAGES.filter(function (x) { return x.id === r.one; })[0];
       var p2 = PACKAGES.filter(function (x) { return x.id === r.two; })[0];
       state.pkg = r.one;
-      return ar
+      return upd + (ar
         ? (state.type === "مناسبة" ? "لمناسبتك" : "لمناسبة " + state.type) + " في " + state.place + " يوم " + state.date + " لـ" + state.guests + " ضيف، أقرب باقة هي " + p1[lang].n + " بـ" + p1[lang].p + " درهم، وبديل أكبر هو " + p2[lang].n + " بـ" + p2[lang].p + " درهم.\n\nالباقات دي مبنية على حفلات الأطفال، ولو مناسبتك غير كده بنجهز عرض مخصص. السعر تقديري لحد ما الشركة تأكد الأرقام والتوفر. تحب أجهز لك الطلب على واتساب؟"
-        : "For " + state.type + " in " + state.place + " on " + state.date + " for " + state.guests + " guests, the closest fit is " + p1[lang].n + " at AED " + p1[lang].p + ", with a larger alternative in " + p2[lang].n + " at AED " + p2[lang].p + ".\n\nThese packages are built around children's parties, and if your celebration is different we prepare a custom quote. The price is indicative until the company confirms the numbers and availability. Shall I put the request together for WhatsApp?";
+        : "For " + state.type + " in " + state.place + " on " + state.date + " for " + state.guests + " guests, the closest fit is " + p1[lang].n + " at AED " + p1[lang].p + ", with a larger alternative in " + p2[lang].n + " at AED " + p2[lang].p + ".\n\nThese packages are built around children's parties, and if your celebration is different we prepare a custom quote. The price is indicative until the company confirms the numbers and availability. Shall I put the request together for WhatsApp?");
     }
 
-    return ar
+    return upd + (ar
       ? "عايزة أعرف عدد الضيوف رقم عشان أقترح الباقة المناسبة."
-      : "Tell me the number of guests as a figure so I can suggest the right package.";
+      : "Tell me the number of guests as a figure so I can suggest the right package.");
   }
 
 

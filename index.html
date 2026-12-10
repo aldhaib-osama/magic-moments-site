@@ -920,7 +920,8 @@ const GALLERY = [
     }
     if (has(["what's included", "what is included", "inclusions", "what do i get", "المحتويات", "المحتوى", "بيتشمل", "يشمل", "ايه اللي في", "إيه اللي في"])) {
       var pk = null;
-      if (state.pkg) pk = PACKAGES.filter(function (x) { return x.id === state.pkg; })[0];
+      var pid = state.offered || state.pkg;
+      if (pid) pk = PACKAGES.filter(function (x) { return x.id === pid; })[0];
       if (!pk && state.guests) { var rinc = recommend(state.guests); if (rinc) pk = PACKAGES.filter(function (x) { return x.id === rinc.one; })[0]; }
       if (!pk) {
         return noRepeat([ar
@@ -943,6 +944,7 @@ const GALLERY = [
       if (cur && idx > 0) {
         var lower = PACKAGES.filter(function (x) { return x.id === order[idx - 1]; })[0];
         var drop = cur[lang].inc.filter(function (i) { return lower[lang].inc.indexOf(i) === -1; }).slice(0, 3);
+        state.offered = lower.id;
         opts.push(ar
           ? "فاهم. البديل الأقل من " + cur[lang].n + " هو " + lower[lang].n + " بـ" + lower[lang].p + " درهم" + (drop.length ? "، واللي بيتشال منه: " + drop.join("، ") : "") + ". تحب أجهزه كده؟"
           : "Understood. The step below " + cur[lang].n + " is " + lower[lang].n + " at AED " + lower[lang].p + (drop.length ? ", and what comes out of it is: " + drop.join(", ") : "") + ". Shall I set it up that way?");

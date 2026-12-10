@@ -872,13 +872,13 @@ const GALLERY = [
   }
   function stripNonGuests(s) {
     return String(s)
-      .replace(/\+?\d[\d\s\-]{6,}/g, " ")
+      .replace(/\+?\d(?:[\s\-]?\d){6,}/g, " ")
       .replace(/\d{1,6}\s*(?:درهم|دراهم|aed|dhs?|dhm|usd|dollar|ريال)/g, " ")
       .replace(/(?:السعر|سعر|price|cost)\D{0,6}\d{1,6}/g, " ");
   }
-  function findGuests(s) {
+  function findGuests(s, dateFound) {
     var x = stripNonGuests(s);
-    var m = x.match(/(\d{1,4})\s*(?:ضيف|ضيوف|شخص|أشخاص|اشخاص|مدعو|guest|guests|people|pax)/);
+    var m = x.match(/(\d{1,4})\s*(?:ضيف|ضيوف|شخص|أشخاص|اشخاص|مدعو|طفل|أطفال|اطفال|guest|guests|people|pax|kids?)/);
     if (m) return m[1];
     m = x.match(/(?:من|between)\s*(\d{1,4})\s*(?:ل|إلى|الى|to|and|[-–])\s*(?:ـ\s*)?(\d{1,4})/);
     if (m) return m[2];
@@ -888,6 +888,10 @@ const GALLERY = [
     if (m) return m[1];
     m = x.match(/^\s*(?:حوالي|تقريبا|تقريباً|around|about|~)?\s*(\d{1,4})\s*(?:ضيف|ضيوف|guest|guests|people)?\s*$/);
     if (m) return m[1];
+    if (!dateFound) {
+      m = x.match(/(\d{1,4})\s*[.!]?\s*$/);
+      if (m && +m[1] > 0 && +m[1] < 1900) return m[1];
+    }
     return "";
   }
   function findPlace(s) {
@@ -963,7 +967,7 @@ const GALLERY = [
     /* capture every detail this one message gives, in one pass; a new value replaces an old one */
     var dv = findDate(s);
     if (dv) { if (!state.date) { state.date = dv; got.push("date"); } else if (state.date !== dv) { changed.push(["date", dv]); state.date = dv; } }
-    var gv = findGuests(s);
+    var gv = findGuests(s, !!dv);
     if (gv) { if (!state.guests) { state.guests = gv; got.push("guests"); } else if (String(state.guests) !== String(gv)) { changed.push(["guests", gv]); state.guests = gv; } }
     var pv = findPlace(s);
     if (pv) { if (!state.place) { state.place = pv; got.push("place"); } else if (state.place !== pv) { changed.push(["place", pv]); state.place = pv; } }

@@ -645,7 +645,7 @@ const GALLERY = [
       var up = real[si], lo = real[si - 1];
       var add = up[lang].inc.filter(function (x) { return lo[lang].inc.indexOf(x) === -1; });
       if (!add.length) continue;
-      steps.push('<div class="pstep"><b>' + up[lang].n + "</b><span>" + add.join("، ") + "</span></div>");
+      steps.push('<div class="pstep"><b>' + up[lang].n + "</b><span>" + add.join(lang === "ar" ? "، " : ", ") + "</span></div>");
     }
     document.getElementById("pkgSteps").innerHTML = steps.length
       ? "<h3>" + d.pkgStepsTitle + "</h3>" + steps.join("") + '<p class="note">' + d.pkgStepsNote + "</p>"

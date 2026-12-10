@@ -860,7 +860,7 @@ const GALLERY = [
   function findDate(s) {
     var m = s.match(/(\d{1,2})\s*[\/\-.]\s*(\d{1,2})(\s*[\/\-.]\s*\d{2,4})?/);
     if (m && +m[1] >= 1 && +m[1] <= 31 && +m[2] >= 1 && +m[2] <= 12) return m[0].replace(/\s+/g, "");
-    m = s.match(/(\d{1,2})\s*(?:من\s*)?(?:شهر\s*)?(يناير|فبراير|مارس|أبريل|ابريل|مايو|يونيو|يوليو|أغسطس|اغسطس|سبتمبر|أكتوبر|اكتوبر|نوفمبر|ديسمبر|january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sep|oct|nov|dec)/);
+    m = s.match(/(\d{1,2})(?:st|nd|rd|th)?\s*(?:of\s+)?(?:من\s*)?(?:شهر\s*)?(يناير|فبراير|مارس|أبريل|ابريل|مايو|يونيو|يوليو|أغسطس|اغسطس|سبتمبر|أكتوبر|اكتوبر|نوفمبر|ديسمبر|january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sep|oct|nov|dec)/);
     if (m) {
       var mon = m[2];
       if (/^[a-z]/.test(mon)) mon = mon.charAt(0).toUpperCase() + mon.slice(1);

@@ -5,11 +5,21 @@ h1{font-size:clamp(1.6rem,6vw,2.4rem);line-height:1.25;margin:.5rem 0}
 h2{font-size:1.1rem;margin:1.4rem 0 .5rem}
 p{margin:0 0 1rem;color:#d7cdea;font-size:.95rem}
 .b{display:inline-block;background:linear-gradient(135deg,#f0c34d,#ffd980);color:#2a1c05;border-radius:999px;padding:.6rem 1.2rem;font-weight:700;text-decoration:none}
-.bl{position:absolute;width:38px;height:50px;border-radius:50% 50% 46% 46%;animation:u 14s linear infinite;opacity:.9}
-@keyframes u{0%{transform:translateY(0)}100%{transform:translateY(-85vh)}}
+.bl{position:absolute;width:36px;height:46px;border-radius:50% 50% 46% 46%;animation:u 16s linear infinite;opacity:.92}
+@keyframes u{0%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-45vh) rotate(3deg)}100%{transform:translateY(-92vh) rotate(-3deg)}}
+.b1{background:#ff6b9d;left:3%;bottom:-30px;animation-delay:-2s}
+.b2{background:#f0c34d;left:18%;bottom:-50px;width:28px;height:36px;animation-delay:-7s}
+.b3{background:#5fd0d8;left:33%;bottom:-40px;animation-delay:-12s}
+.b4{background:#9d7bff;right:6%;bottom:-35px;animation-delay:-4s}
+.b5{background:#ff9f5f;right:24%;bottom:-55px;width:26px;height:34px;animation-delay:-10s}
+.b6{background:#7ee08f;right:38%;bottom:-45px;width:22px;height:30px;animation-delay:-14s}
+.cf{position:absolute;width:7px;height:7px;border-radius:2px;animation:t 6s infinite}
+.c1{background:#f0c34d;left:12%;top:22%}.c2{background:#ff6b9d;left:44%;top:64%;animation-delay:-2s}
+.c3{background:#5fd0d8;right:14%;top:70%;animation-delay:-3s}.c4{background:#9d7bff;right:30%;top:28%;animation-delay:-4s}
+@keyframes t{0%,100%{transform:scale(.7) rotate(0);opacity:.3}50%{transform:scale(1.3) rotate(45deg);opacity:.9}}
 table{width:100%;border-collapse:collapse;font-size:.88rem}
 td{padding:.45rem .2rem;border-bottom:1px solid #ffffff1f}
 td:last-child{color:#f0c34d;font-weight:700;white-space:nowrap}
 .n{font-size:.74rem;color:#ffcf7a;border:1px dashed #f0c34d59;border-radius:9px;padding:.5rem .7rem;margin:1rem 0}
 .f{font-size:.7rem;color:#a99cc0;margin-top:1.2rem}
-@media(prefers-reduced-motion:reduce){.bl{animation:none;opacity:.5}}
+@media(prefers-reduced-motion:reduce){.bl,.cf{animation:none}.bl{opacity:.5}}

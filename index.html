@@ -859,7 +859,7 @@ const GALLERY = [
 
   function findDate(s) {
     var m = s.match(/(\d{1,2})\s*[\/\-.]\s*(\d{1,2})(\s*[\/\-.]\s*\d{2,4})?/);
-    if (m) return m[0].replace(/\s+/g, "");
+    if (m && +m[1] >= 1 && +m[1] <= 31 && +m[2] >= 1 && +m[2] <= 12) return m[0].replace(/\s+/g, "");
     m = s.match(/(\d{1,2})\s*(?:من\s*)?(?:شهر\s*)?(يناير|فبراير|مارس|أبريل|ابريل|مايو|يونيو|يوليو|أغسطس|اغسطس|سبتمبر|أكتوبر|اكتوبر|نوفمبر|ديسمبر|january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sep|oct|nov|dec)/);
     if (m) {
       var mon = m[2];
@@ -870,10 +870,23 @@ const GALLERY = [
     if (m) return m[0];
     return "";
   }
+  function stripNonGuests(s) {
+    return String(s)
+      .replace(/\+?\d[\d\s\-]{6,}/g, " ")
+      .replace(/\d{1,6}\s*(?:درهم|دراهم|aed|dhs?|dhm|usd|dollar|ريال)/g, " ")
+      .replace(/(?:السعر|سعر|price|cost)\D{0,6}\d{1,6}/g, " ");
+  }
   function findGuests(s) {
-    var m = s.match(/(\d{1,4})\s*(?:ضيف|ضيوف|شخص|أشخاص|مدعو|guest|guests|people|pax)/);
+    var x = stripNonGuests(s);
+    var m = x.match(/(\d{1,4})\s*(?:ضيف|ضيوف|شخص|أشخاص|اشخاص|مدعو|guest|guests|people|pax)/);
     if (m) return m[1];
-    m = s.match(/(?:ل\s*ـ?\s*|for\s+)(\d{1,4})/);
+    m = x.match(/(?:من|between)\s*(\d{1,4})\s*(?:ل|إلى|الى|to|and|[-–])\s*(?:ـ\s*)?(\d{1,4})/);
+    if (m) return m[2];
+    m = x.match(/(\d{1,4})\s*[-–]\s*(\d{1,4})/);
+    if (m) return m[2];
+    m = x.match(/(?:ل\s*ـ?\s*|for\s+|حوالي\s*|around\s*|about\s*|approx\.?\s*|تقريبا\s*|تقريباً\s*)(\d{1,4})(?!\s*(?:ساع|hour|hr|دقيق|min|درهم|aed))/);
+    if (m) return m[1];
+    m = x.match(/^\s*(?:حوالي|تقريبا|تقريباً|around|about|~)?\s*(\d{1,4})\s*(?:ضيف|ضيوف|guest|guests|people)?\s*$/);
     if (m) return m[1];
     return "";
   }
@@ -904,9 +917,12 @@ const GALLERY = [
     return m;
   }
   function askTail() {
-    var m = missingList(), ar = lang === "ar";
-    if (!m.length) return "";
-    return (ar ? " ناقصني " : " I still need ") + m.join(ar ? " و" : " and ") + ".";
+    var ar = lang === "ar";
+    if (!state.type) return ar ? " المناسبة إيه؟" : " What's the occasion?";
+    if (!state.date) return ar ? " التاريخ إمتى؟" : " What date?";
+    if (!state.place) return ar ? " في أي إمارة؟" : " Which emirate?";
+    if (!state.guests) return ar ? " عدد الضيوف كام؟" : " How many guests?";
+    return "";
   }
   function notedLine() {
     var s = summaryLine();
@@ -932,6 +948,17 @@ const GALLERY = [
     var ar = lang === "ar";
     var has = function (words) { return words.some(function (w) { return s.indexOf(w) > -1; }); };
     var got = [], changed = [];
+
+    /* a bare small number could be a guest count or a day of the month: ask once, naming the field */
+    var bareNum = s.match(/^\s*(?:حوالي|تقريبا|تقريباً|around|about|~)?\s*(\d{1,4})\s*$/);
+    if (bareNum && !state.guests && !state.date && !/(ضيف|ضيوف|guest|people)/.test(s)) {
+      var bn = Number(bareNum[1]);
+      if (bn >= 1 && bn <= 31) {
+        return ar
+          ? "هو " + bareNum[1] + " عدد الضيوف ولا يوم في الشهر؟"
+          : "Is " + bareNum[1] + " the number of guests, or a day of the month?";
+      }
+    }
 
     /* capture every detail this one message gives, in one pass; a new value replaces an old one */
     var dv = findDate(s);

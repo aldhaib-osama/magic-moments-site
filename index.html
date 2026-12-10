@@ -725,7 +725,8 @@ const GALLERY = [
 
   /* ---------- chat ---------- */
   var log = document.getElementById("chatLog"), quick = document.getElementById("chatQuick");
-  var state = { date: "", place: "", guests: "", type: "", theme: "", pkg: "", asked: false };
+  var state = { date: "", place: "", guests: "", type: "", theme: "", pkg: "", asked: false, push: 0 };
+  var lastReplyText = "";
 
   function add(text, who) {
     var el = document.createElement("div");
@@ -834,6 +835,12 @@ const GALLERY = [
     }
     return "";
   }
+  function noRepeat(opts) {
+    for (var i = 0; i < opts.length; i++) {
+      if (opts[i] && opts[i] !== lastReplyText) return opts[i];
+    }
+    return opts[0] || "";
+  }
   function slotLabel(k) {
     var d = t();
     return k === "type" ? d.fType : k === "date" ? d.fDate : k === "place" ? d.fPlace : d.fGuests;
@@ -911,10 +918,47 @@ const GALLERY = [
         ? "آسفين على ده. بحوّل الموضوع للمدير مع تفاصيل الحجز، وهو بيراجعه ويرد عليك. تقدر تكتب لي رقم الحجز أو التاريخ؟"
         : "I'm sorry about that. I'm passing this to the manager with the booking details to review and reply. Could you share the booking reference or date?";
     }
-    if (has(["خصم", "تخفيض", "أرخص", "discount", "cheaper", "budget"])) {
-      return ar
-        ? "أفهمك. قبل أي خصم بنشوف توفر الفريق والتوصيل في نفس اليوم، ونقدر نعدّل حجم الباقة بدل ما ننزّل السعر." + askTail()
-        : "I understand. Before any discount we check staff and transport for that date, and we can adjust the package scope instead of cutting the price." + askTail();
+    if (has(["what's included", "what is included", "inclusions", "what do i get", "المحتويات", "المحتوى", "بيتشمل", "يشمل", "ايه اللي في", "إيه اللي في"])) {
+      var pk = null;
+      if (state.pkg) pk = PACKAGES.filter(function (x) { return x.id === state.pkg; })[0];
+      if (!pk && state.guests) { var rinc = recommend(state.guests); if (rinc) pk = PACKAGES.filter(function (x) { return x.id === rinc.one; })[0]; }
+      if (!pk) {
+        return noRepeat([ar
+          ? "المحتويات بتختلف من باقة لباقة. قول لي عدد الضيوف وأنا أفتح لك الباقة المناسبة بتفاصيلها كاملة. تحب أبعت لك الست باقات الأول؟"
+          : "Inclusions differ by package. Tell me how many guests and I'll open the right package with its full list. Shall I list all six packages first?"]);
+      }
+      return noRepeat([
+        ar ? "باقة " + pk[lang].n + " بـ" + pk[lang].p + " درهم بتشمل: " + pk[lang].inc.join("، ") + ". تحب أعدّلها على مناسبتك؟"
+           : "The " + pk[lang].n + " package at AED " + pk[lang].p + " includes: " + pk[lang].inc.join(", ") + ". Shall I adjust it to your occasion?"
+      ]);
+    }
+    if (has(["غالي", "غالية", "غاليه", "ننزل السعر", "نزل السعر", "قلل السعر", "السعر عالي", "خصم", "تخفيض", "أرخص", "ارخص", "ميزانية", "ميزانيتي", "discount", "cheaper", "expensive", "too much", "lower the price", "do better", "better price", "budget"])) {
+      state.push = (state.push || 0) + 1;
+      var order = ["starter", "golden", "premier", "royal", "luxury", "ultra"];
+      var cur = null;
+      if (state.pkg) cur = PACKAGES.filter(function (x) { return x.id === state.pkg; })[0];
+      if (!cur && state.guests) { var rq = recommend(state.guests); if (rq) cur = PACKAGES.filter(function (x) { return x.id === rq.one; })[0]; }
+      var opts = [];
+      var idx = cur ? order.indexOf(cur.id) : -1;
+      if (cur && idx > 0) {
+        var lower = PACKAGES.filter(function (x) { return x.id === order[idx - 1]; })[0];
+        var drop = cur[lang].inc.filter(function (i) { return lower[lang].inc.indexOf(i) === -1; }).slice(0, 3);
+        opts.push(ar
+          ? "فاهم. البديل الأقل من " + cur[lang].n + " هو " + lower[lang].n + " بـ" + lower[lang].p + " درهم" + (drop.length ? "، واللي بيتشال منه: " + drop.join("، ") : "") + ". تحب أجهزه كده؟"
+          : "Understood. The step below " + cur[lang].n + " is " + lower[lang].n + " at AED " + lower[lang].p + (drop.length ? ", and what comes out of it is: " + drop.join(", ") : "") + ". Shall I set it up that way?");
+      }
+      opts.push(ar
+        ? "الأسعار المعروضة ثابتة، وأي رقم أقل بيتحدد من الإدارة على حسب التاريخ وعدد الضيوف. أقدر أرفع طلبك كعرض مخصص للفريق. تحب أرفعه؟"
+        : "The listed prices are fixed, and anything lower is decided by management based on the date and the guest count. I can send your request to the team as a custom quote. Shall I?");
+      opts.push(ar
+        ? "مش بننزّل السعر من غير موافقة الإدارة، بس نقدر نظبط عدد الضيوف أو نختار باقة أصغر لحد ما الرقم يناسبك. ميزانيتك في حدود كام؟"
+        : "We don't cut the price without management's approval, but we can adjust the guest count or pick a smaller package until the figure fits. What budget are you working with?");
+      if (!cur) opts.push(ar
+        ? "قول لي المناسبة وعدد الضيوف وأنا أوريك أرخص ترتيب يغطيها. عدد الضيوف كام؟"
+        : "Tell me the occasion and the guest count and I'll show you the cheapest arrangement that covers it. How many guests?");
+      var start = (state.push - 1) % opts.length;
+      var rot = opts.slice(start).concat(opts.slice(0, start));
+      return noRepeat(rot);
     }
     if (has(["متوفر", "متاح", "فاضي", "available", "availability"])) {
       return ar
@@ -1001,6 +1045,7 @@ const GALLERY = [
     document.getElementById("chatInput").value = "";
     var r = reply(text);
     renderState();
+    lastReplyText = r;
     say(r, 550);
   }
 

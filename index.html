@@ -4,10 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Magic Moments Events — حفلات لا تُنسى في الإمارات</title>
-<meta name="description" content="Magic Moments Events: تنظيم حفلات أطفال وشركات في الإمارات — ديكور، ترفيه، ألعاب، ومحطات طعام. عرض سعر عبر واتساب.">
+<meta name="description" content="Magic Moments Events: تنظيم كل الاحتفالات في الإمارات — ديكور، ترفيه، ألعاب، ومحطات طعام. عرض سعر عبر واتساب.">
 <meta name="theme-color" content="#1a1228">
 <link rel="manifest" href="./manifest.webmanifest">
-<link rel="apple-touch-icon" href="./icon-192.png">
 <style>
 :root{
   --ink:#1a1228; --ink2:#2b1d3f; --plum:#4a2a72; --gold:#f0c34d; --gold2:#ffe6a8;
@@ -234,6 +233,8 @@ p{margin:0 0 1em}
   .bal{opacity:.55}
 }
 
+/* hero art title */
+.art-txt b{font-size:1.35rem;line-height:1.2;display:block;text-align:center}
 </style>
 </head>
 <body>
@@ -275,9 +276,9 @@ p{margin:0 0 1em}
   </div>
   <div class="wrap hero-in">
     <div class="hero-copy">
-      <p class="pill" data-i18n="heroPill">الإمارات • عربي وإنجليزي • دبي وأجمان</p>
-      <h1 data-i18n="heroTitle">نصنع لحظات لا تُنسى لأطفالكم</h1>
-      <p class="lead" data-i18n="heroLead">ديكور، ترفيه، ألعاب، ومحطات طعام في باقة واحدة. نجهّز الحفلة من أول الصورة لحظة ما يدخل الضيوف.</p>
+      <p class="pill" data-i18n="heroPill">الإمارات • عربي وإنجليزي • كل الاحتفالات</p>
+      <h1 data-i18n="heroTitle">نصنع لحظات لا تُنسى لكل احتفالاتكم</h1>
+      <p class="lead" data-i18n="heroLead">ديكور، ترفيه، ألعاب، ومحطات طعام في تنظيم واحد. نجهّز مناسبتكم من أول صورة لحد ما يدخل الضيوف، على مزاج المناسبة مهما كانت.</p>
       <div class="hero-cta">
         <button class="btn gold lg" id="bookHero" type="button" data-i18n="bookWa">احجز عبر واتساب</button>
         <a class="btn ghost lg" href="#packages" data-i18n="seePkgs">شوف الباقات</a>
@@ -296,7 +297,7 @@ p{margin:0 0 1em}
           <span></span><span></span><span></span><span></span><span></span>
         </div>
         <div class="art-txt">
-          <b>Happy<br>Birthday</b>
+          <b data-i18n="artTitle">كل الاحتفالات</b>
           <i data-i18n="artNote">صورة توضيحية</i>
         </div>
       </div>
@@ -307,8 +308,8 @@ p{margin:0 0 1em}
 <section class="sec" id="services">
   <div class="wrap">
     <div class="sec-head">
-      <h2 data-i18n="svcTitle">شنو بنعمل في الحفلة</h2>
-      <p data-i18n="svcSub">كل حاجة تحت سقف واحد. اختاري اللي يناسب حفلتك وأحنا نجهز الباقي.</p>
+      <h2 data-i18n="svcTitle">شنو بنقدم</h2>
+      <p data-i18n="svcSub">ديكور، ترفيه، ألعاب، محطات طعام، وأثاث — بنجمعهم على حسب المناسبة.</p>
     </div>
     <div class="grid svc-grid" id="svcGrid"></div>
     <p class="note" data-i18n="svcNote">التوفر يعتمد على التاريخ والموقع، ونأكده لك قبل الحجز.</p>
@@ -318,8 +319,8 @@ p{margin:0 0 1em}
 <section class="sec alt" id="packages">
   <div class="wrap">
     <div class="sec-head">
-      <h2 data-i18n="pkgTitle">الباقات</h2>
-      <p data-i18n="pkgSub">باقات جاهزة للاختيار السريع، وأي باقة نقدر نعدلها على مزاجك.</p>
+      <h2 data-i18n="pkgTitle">باقات حفلات الأطفال</h2>
+      <p data-i18n="pkgSub">الباقات دي مبنية على حفلات الأطفال من ملف الشركة، وأي واحدة نقدر نعدلها. لبقية الاحتفالات بنجهز عرض مخصص.</p>
     </div>
     <div class="grid pkg-grid" id="pkgGrid"></div>
     <p class="note warn" data-i18n="pkgNote">الأسعار والمحتويات في هذه النسخة للعرض فقط، مأخوذة من ملف داخلي قديم، وتتأكد من الشركة قبل النشر أو الحجز.</p>
@@ -398,9 +399,10 @@ p{margin:0 0 1em}
     <label><span data-i18n="fPlace">الإمارة / المكان</span>
       <select id="fPlace"></select>
     </label>
-    <label><span data-i18n="fKids">عدد الأطفال</span><input id="fKids" type="number" min="1" max="200" value="15"></label>
+    <label><span data-i18n="fType">المناسبة</span><input id="fType" type="text" data-i18n-ph="fTypePh" placeholder="اكتب المناسبة"></label>
+    <label><span data-i18n="fGuests">عدد الضيوف</span><input id="fGuests" type="number" min="1" max="500" value="30"></label>
     <label><span data-i18n="fPkg">الباقة</span><select id="fPkg"></select></label>
-    <label class="full"><span data-i18n="fNote">ملاحظات (الثيم، السن، أي إضافة)</span><input id="fNote" type="text"></label>
+    <label class="full"><span data-i18n="fNote">ملاحظات (الثيم، أي إضافة)</span><input id="fNote" type="text"></label>
     <div class="sheet-prev" id="sheetPrev"></div>
     <button class="btn gold lg full" id="sheetSend" type="button" data-i18n="sendWa">أرسل الطلب على واتساب</button>
     <p class="note" data-i18n="sheetNote">ما بنأكد حجز ولا نطلب دفع قبل ما الفريق يتأكد من التوفر ويبعت لك عرض السعر الرسمي.</p>
@@ -423,27 +425,29 @@ const T = {
     brandSub: "لحظات لا تُنسى",
     navServices: "الخدمات", navPackages: "الباقات", navGallery: "أعمالنا", navChat: "المساعد",
     install: "تثبيت التطبيق", book: "احجز الآن",
-    heroPill: "الإمارات • عربي وإنجليزي • دبي وأجمان",
-    heroTitle: "نصنع لحظات لا تُنسى لأطفالكم",
-    heroLead: "ديكور، ترفيه، ألعاب، ومحطات طعام في باقة واحدة. نجهّز الحفلة من أول الصورة لحظة ما يدخل الضيوف.",
+    heroPill: "الإمارات • عربي وإنجليزي • كل الاحتفالات",
+    heroTitle: "نصنع لحظات لا تُنسى لكل احتفالاتكم",
+    heroLead: "ديكور، ترفيه، ألعاب، ومحطات طعام في تنظيم واحد. نجهّز مناسبتكم من أول صورة لحد ما يدخل الضيوف، على مزاج المناسبة مهما كانت.",
     bookWa: "احجز عبر واتساب", seePkgs: "شوف الباقات",
     fact1: "ساعات للحفلة الخاصة", fact2: "باقات من 1,000 درهم", fact3: "فريق يتكلم لغتك",
-    artNote: "صورة توضيحية",
-    svcTitle: "شنو بنعمل في الحفلة", svcSub: "كل حاجة تحت سقف واحد. اختاري اللي يناسب حفلتك وأحنا نجهز الباقي.",
+    artNote: "صورة توضيحية", artTitle: "كل الاحتفالات",
+    svcTitle: "شنو بنقدم",
+    svcSub: "ديكور، ترفيه، ألعاب، محطات طعام، وأثاث — بنجمعهم على حسب المناسبة. القايمة تحت من ملف الشركة ومبنية على حفلات الأطفال، وأي مناسبة تانية بنجهز لها عرض مخصص بنفس الخدمات.",
     svcNote: "التوفر يعتمد على التاريخ والموقع، ونأكده لك قبل الحجز.",
-    pkgTitle: "الباقات", pkgSub: "باقات جاهزة للاختيار السريع، وأي باقة نقدر نعدلها على مزاجك.",
+    pkgTitle: "باقات حفلات الأطفال",
+    pkgSub: "الباقات دي مبنية على حفلات الأطفال من ملف الشركة، وأي واحدة نقدر نعدلها. لبقية الاحتفالات بنجهز عرض مخصص.",
     pkgNote: "الأسعار والمحتويات في هذه النسخة للعرض فقط، مأخوذة من ملف داخلي قديم، وتتأكد من الشركة قبل النشر أو الحجز.",
-    galTitle: "من أعمالنا", galSub: "صور حقيقية من حفلاتنا السابقة.",
+    galTitle: "من أعمالنا", galSub: "صور حقيقية من مناسباتنا السابقة.",
     galNote: "هذه مساحات مؤقتة. تتنزل صور الشركة الحقيقية هنا بعد موافقتهم.",
     howTitle: "كيف الحجز",
     chatTitle: "جرّب المساعد الآلي",
-    chatSub: "مساعد يرد على أسئلة الحفلات ويجهز لك عرض سعر مبدئي. الأسعار النهائية والتوفر يتأكدوا من الفريق.",
+    chatSub: "مساعد يرد على أسئلة المناسبات ويجهز لك عرض سعر مبدئي. الأسعار النهائية والتوفر يتأكدوا من الفريق.",
     chatName: "مساعد Magic Moments", chatStatus: "نسخة تجريبية",
     chatPh: "اكتب سؤالك…", send: "إرسال",
     ftrLegal: "MAGIC MOMENTS EVENTS CO. L.L.C S.O.C — رخصة دبي، قاعدة العمل في النعيمية، عجمان.",
     ftrNote: "نسخة عرض تجريبية أُعدّت لعرض الفكرة على الشركة. الأسعار والسياسات والصور مؤقتة.",
-    sheetTitle: "تفاصيل الحجز", fName: "الاسم", fDate: "تاريخ الحفلة", fPlace: "الإمارة / المكان",
-    fKids: "عدد الأطفال", fPkg: "الباقة", fNote: "ملاحظات (الثيم، السن، أي إضافة)",
+    sheetTitle: "تفاصيل الحجز", fName: "الاسم", fDate: "تاريخ المناسبة", fPlace: "الإمارة / المكان",
+    fType: "المناسبة", fTypePh: "اكتب المناسبة", fGuests: "عدد الضيوف", fPkg: "الباقة", fNote: "ملاحظات (الثيم، أي إضافة)",
     sendWa: "أرسل الطلب على واتساب",
     sheetNote: "ما بنأكد حجز ولا نطلب دفع قبل ما الفريق يتأكد من التوفر ويبعت لك عرض السعر الرسمي.",
     demoBar: "نسخة عرض تجريبية للشركة — الأسعار والصور والسياسات مؤقتة، ورقم واتساب الشركة لسه ما اتحدد.",
@@ -452,8 +456,8 @@ const T = {
     emirates: ["دبي","عجمان","الشارقة","أبوظبي","رأس الخيمة","الفجيرة","أم القيوين","خارج الإمارات"],
     placeholder: "مساحة صورة", placeholderHint: "تتنزّل صورة حقيقية هنا",
     steps: [
-      ["اختاري الباقة", "شوف الباقات أو قول للمساعد ميزانيتك وعدد الأطفال."],
-      ["أرسل التفاصيل", "التاريخ، الإمارة، عدد الأطفال، والثيم."],
+      ["قول لنا المناسبة", "اكتب لنا المناسبة والتاريخ وعدد الضيوف، وأحنا نقترح الباقة أو العرض المناسب."],
+      ["أرسل التفاصيل", "التاريخ، الإمارة، المناسبة، عدد الضيوف، والثيم."],
       ["نتأكد من التوفر", "الفريق يراجع التقويم والمخزون والفريق قبل أي وعد."],
       ["عرض سعر رسمي", "يوصل لك عرض بالتفاصيل الكاملة والمدة والدفع."],
       ["التأكيد", "بعد الموافقة والدفعة المقدمة يثبت الحجز."]
@@ -464,27 +468,29 @@ const T = {
     brandSub: "Moments to remember",
     navServices: "Services", navPackages: "Packages", navGallery: "Gallery", navChat: "Assistant",
     install: "Install app", book: "Book now",
-    heroPill: "UAE • Arabic & English • Dubai & Ajman",
-    heroTitle: "We make moments your children never forget",
-    heroLead: "Decor, entertainment, play and food stations in one package. We set the whole party up before the first guest walks in.",
+    heroPill: "UAE • Arabic & English • every celebration",
+    heroTitle: "We make moments to remember for every celebration",
+    heroLead: "Decor, entertainment, play and food stations in one setup. We get your celebration ready before the first guest walks in, shaped around the occasion, whatever it is.",
     bookWa: "Book on WhatsApp", seePkgs: "See packages",
-    fact1: "hours for a private party", fact2: "packages from AED 1,000", fact3: "team speaks your language",
-    artNote: "illustration",
-    svcTitle: "What we bring to the party", svcSub: "Everything under one roof. Pick what fits your party and we handle the rest.",
+    fact1: "hours for a private event", fact2: "packages from AED 1,000", fact3: "team speaks your language",
+    artNote: "illustration", artTitle: "Every celebration",
+    svcTitle: "What we bring",
+    svcSub: "Decor, entertainment, play, food stations and furniture, put together around the occasion. The list below comes from the company file and is built around children's parties; for any other celebration we prepare a custom quote with the same services.",
     svcNote: "Availability depends on date and location. We confirm it before you book.",
-    pkgTitle: "Packages", pkgSub: "Ready-made packages to pick fast. Any of them can be adjusted to your taste.",
+    pkgTitle: "Children's party packages",
+    pkgSub: "These packages are the children's-party set from the company file, and any of them can be adjusted. For any other celebration we prepare a custom quote.",
     pkgNote: "Prices and inclusions in this version are for demonstration only. They come from an older internal draft and must be confirmed by the company before publishing or booking.",
-    galTitle: "Our work", galSub: "Real photos from our past parties.",
+    galTitle: "Our work", galSub: "Real photos from our past events.",
     galNote: "These are temporary slots. The company's real photos go here once they approve.",
     howTitle: "How booking works",
     chatTitle: "Try the automated assistant",
-    chatSub: "An assistant that answers party questions and drafts an initial quote. Final prices and availability are confirmed by the team.",
+    chatSub: "An assistant that answers event questions and drafts an initial quote. Final prices and availability are confirmed by the team.",
     chatName: "Magic Moments assistant", chatStatus: "demo",
     chatPh: "Type your question…", send: "Send",
     ftrLegal: "MAGIC MOMENTS EVENTS CO. L.L.C S.O.C — Dubai licence, operating base in Al Nuaimiya, Ajman.",
     ftrNote: "Demonstration build made to present the idea to the company. Prices, policies and photos are temporary.",
-    sheetTitle: "Booking details", fName: "Name", fDate: "Party date", fPlace: "Emirate / venue",
-    fKids: "Number of children", fPkg: "Package", fNote: "Notes (theme, age, any extras)",
+    sheetTitle: "Booking details", fName: "Name", fDate: "Event date", fPlace: "Emirate / venue",
+    fType: "The occasion", fTypePh: "tell us the occasion", fGuests: "Number of guests", fPkg: "Package", fNote: "Notes (theme, any extras)",
     sendWa: "Send the request on WhatsApp",
     sheetNote: "We never confirm a booking or ask for payment before the team verifies availability and sends the official quote.",
     demoBar: "Demonstration build for the company — prices, photos and policies are temporary, and the company WhatsApp number is not set yet.",
@@ -493,8 +499,8 @@ const T = {
     emirates: ["Dubai","Ajman","Sharjah","Abu Dhabi","Ras Al Khaimah","Fujairah","Umm Al Quwain","Outside the UAE"],
     placeholder: "Photo slot", placeholderHint: "a real photo goes here",
     steps: [
-      ["Pick a package", "Browse the packages, or tell the assistant your budget and how many children."],
-      ["Send the details", "Date, emirate, number of children and theme."],
+      ["Tell us the occasion", "Write the occasion, the date and how many guests, and we suggest the right package or quote."],
+      ["Send the details", "Date, emirate, occasion, number of guests and theme."],
       ["We check availability", "The team checks calendar, stock and staff before promising anything."],
       ["Official quote", "You get a quote with inclusions, duration and payment terms."],
       ["Confirmation", "After approval and the advance, the booking is held."]
@@ -531,12 +537,12 @@ const PACKAGES = [
 ];
 
 const GALLERY = [
-  { ar: "حفلة أطفال", en: "Kids party" },
-  { ar: "تخرج مدرسة", en: "School graduation" },
-  { ar: "عيد ميلاد", en: "Birthday" },
-  { ar: "حفلة شركة", en: "Corporate event" },
+  { ar: "ديكور", en: "Decor" },
+  { ar: "ترفيه", en: "Entertainment" },
   { ar: "ركن تصوير", en: "Photo corner" },
-  { ar: "محطة حلويات", en: "Treat station" }
+  { ar: "محطة حلويات", en: "Treat station" },
+  { ar: "تنسيق طاولات", en: "Table styling" },
+  { ar: "استقبال الضيوف", en: "Guest welcome" }
 ];
 
 </script>
@@ -622,6 +628,8 @@ const GALLERY = [
       return '<option value="' + p.id + '">' + p[lang].n + " — " + p[lang].p + " " + d.currency + "</option>";
     }).join("");
     pkg.value = keepK || sel.pkg || "golden";
+    var ty = document.getElementById("fType");
+    if (ty) ty.setAttribute("placeholder", d.fTypePh || "");
   }
 
   function openSheet(pkgId) {
@@ -642,7 +650,8 @@ const GALLERY = [
       name: document.getElementById("fName").value.trim(),
       date: document.getElementById("fDate").value,
       place: document.getElementById("fPlace").value,
-      kids: document.getElementById("fKids").value,
+      type: document.getElementById("fType").value.trim(),
+      guests: document.getElementById("fGuests").value,
       pkg: document.getElementById("fPkg").value,
       note: document.getElementById("fNote").value.trim()
     };
@@ -656,21 +665,23 @@ const GALLERY = [
   function messageText() {
     var b = booking(), d = t();
     var lines = lang === "ar" ? [
-      "مرحباً Magic Moments، عايزة أحجز حفلة.",
+      "مرحباً Magic Moments، عايزة أحجز.",
       b.name ? "الاسم: " + b.name : "",
+      b.type ? "المناسبة: " + b.type : "",
       b.date ? "التاريخ: " + b.date : "",
       "المكان: " + b.place,
-      "عدد الأطفال: " + b.kids,
+      "عدد الضيوف: " + b.guests,
       "الباقة: " + pkgLabel(b.pkg),
       b.note ? "ملاحظات: " + b.note : "",
       "",
       "(الأسعار في الموقع للعرض، محتاجة تأكيد رسمي)"
     ] : [
-      "Hello Magic Moments, I would like to book a party.",
+      "Hello Magic Moments, I would like to book.",
       b.name ? "Name: " + b.name : "",
+      b.type ? "Occasion: " + b.type : "",
       b.date ? "Date: " + b.date : "",
       "Location: " + b.place,
-      "Children: " + b.kids,
+      "Guests: " + b.guests,
       "Package: " + pkgLabel(b.pkg),
       b.note ? "Notes: " + b.note : "",
       "",
@@ -681,10 +692,12 @@ const GALLERY = [
 
   function updatePreview() {
     var d = t();
+    var ty = document.getElementById("fType").value.trim();
     document.getElementById("sheetPrev").innerHTML =
       "<b>" + d.pkgTitle + ":</b> " + pkgLabel(document.getElementById("fPkg").value) + "\n" +
+      (ty ? (lang === "ar" ? "المناسبة: " : "Occasion: ") + ty + " • " : "") +
       (lang === "ar" ? "المكان: " : "Location: ") + document.getElementById("fPlace").value +
-      " • " + (lang === "ar" ? "الأطفال: " : "Children: ") + document.getElementById("fKids").value;
+      " • " + (lang === "ar" ? "الضيوف: " : "Guests: ") + document.getElementById("fGuests").value;
   }
 
   function waLink(text) {
@@ -695,7 +708,7 @@ const GALLERY = [
   document.getElementById("sheetSend").addEventListener("click", function () {
     window.open(waLink(messageText()), "_blank", "noopener");
   });
-  ["fPkg", "fPlace", "fKids"].forEach(function (id) {
+  ["fPkg", "fPlace", "fGuests", "fType"].forEach(function (id) {
     document.getElementById(id).addEventListener("change", updatePreview);
   });
   document.getElementById("sheetClose").addEventListener("click", closeSheet);
@@ -708,7 +721,7 @@ const GALLERY = [
 
   /* ---------- chat ---------- */
   var log = document.getElementById("chatLog"), quick = document.getElementById("chatQuick");
-  var state = { date: "", place: "", kids: "", theme: "", pkg: "", asked: false };
+  var state = { date: "", place: "", guests: "", type: "", theme: "", pkg: "", asked: false };
 
   function add(text, who) {
     var el = document.createElement("div");
@@ -728,8 +741,8 @@ const GALLERY = [
   }
 
   var QUICK = {
-    ar: ["عايزة أعرف الأسعار", "شنو الباقات؟", "إيه الخدمات؟", "حفلة لعشرين طفل"],
-    en: ["What are the prices?", "Which packages?", "What services?", "Party for 20 children"]
+    ar: ["عايزة أعرف الأسعار", "شنو الباقات؟", "إيه الخدمات؟", "عندي مناسبة"],
+    en: ["What are the prices?", "Which packages?", "What services?", "I have a celebration coming up"]
   };
   function renderQuick() {
     quick.innerHTML = QUICK[lang].map(function (q) {
@@ -740,20 +753,21 @@ const GALLERY = [
     });
   }
 
-  function recommend(kids) {
-    var n = parseInt(kids, 10);
+  function recommend(guests) {
+    var n = parseInt(guests, 10);
     if (!n || isNaN(n)) return null;
-    if (n <= 10) return { one: "starter", two: "golden" };
-    if (n <= 18) return { one: "golden", two: "royal" };
-    if (n <= 25) return { one: "royal", two: "luxury" };
+    if (n <= 15) return { one: "starter", two: "golden" };
+    if (n <= 30) return { one: "golden", two: "royal" };
+    if (n <= 50) return { one: "royal", two: "luxury" };
     return { one: "luxury", two: "ultra" };
   }
 
   function summaryLine() {
     var bits = [];
+    if (state.type) bits.push((lang === "ar" ? "المناسبة " : "occasion ") + state.type);
     if (state.date) bits.push((lang === "ar" ? "التاريخ " : "date ") + state.date);
     if (state.place) bits.push((lang === "ar" ? "المكان " : "place ") + state.place);
-    if (state.kids) bits.push((lang === "ar" ? "الأطفال " : "children ") + state.kids);
+    if (state.guests) bits.push((lang === "ar" ? "الضيوف " : "guests ") + state.guests);
     if (state.theme) bits.push((lang === "ar" ? "الثيم " : "theme ") + state.theme);
     return bits.join(" • ");
   }
@@ -766,15 +780,21 @@ const GALLERY = [
     /* capture slots */
     var dmy = s.match(/(\d{1,2})[\/\-.](\d{1,2})([\/\-.](\d{2,4}))?/);
     if (dmy) state.date = dmy[0];
-    var num = s.match(/\d{1,3}/);
-    if (has(["طفل", "أطفال", "kid", "child", "children", "ضيف", "guest"]) && num) state.kids = num[0];
+    var num = s.match(/\d{1,4}/);
+    if (has(["ضيف", "ضيوف", "شخص", "أشخاص", "مدعو", "guest", "guests", "people", "pax"]) && num) state.guests = num[0];
+    if (has(["طفل", "أطفال", "kid", "child", "children"]) && num) state.guests = num[0];
     ["دبي", "عجمان", "الشارقة", "أبوظبي", "ابوظبي", "رأس الخيمة", "الفجيرة", "أم القيوين",
       "dubai", "ajman", "sharjah", "abu dhabi", "ras al", "fujairah", "umm al"].forEach(function (p) {
       if (s.indexOf(p) > -1 && !state.place) state.place = p;
     });
-    ["مهرج", "ديزني", "أميرات", "princess", "disney", "clown", "سبايدر", "spider", "فقاعات"].forEach(function (th) {
+    ["مهرج", "ديزني", "أميرات", "princess", "disney", "clown", "سبايدر", "spider", "فقاعات", "ذهبي", "وردي", "gold", "pink"].forEach(function (th) {
       if (s.indexOf(th) > -1 && !state.theme) state.theme = th;
     });
+    /* the occasion is whatever she calls it, kept as free text */
+    if (!state.type && input.trim().length >= 3 &&
+        has(["مناسب", "حفل", "احتفال", "عرس", "زفاف", "خطوب", "تخرج", "شرك", "حنة", "حنه", "ميلاد", "عيد", "لمة", "لمّة", "تجميع", "occasion", "celebrat", "party", "event", "wedding", "engag", "graduat", "corporat", "birthday", "henna", "gather"])) {
+      state.type = input.trim().slice(0, 80);
+    }
 
     /* safety and policy branches first */
     if (has(["تكلفة", "التكلفة الداخلية", "هامش", "cost", "margin", "الربح"])) {
@@ -789,8 +809,8 @@ const GALLERY = [
     }
     if (has(["خصم", "تخفيض", "أرخص", "discount", "cheaper", "budget"])) {
       return ar
-        ? "أفهمك. قبل أي خصم بنشوف توفر الفريق والتوصيل في نفس اليوم، ونقدر نعدّل حجم الباقة بدل ما ننزّل السعر. قول لي ميزانيتك وعدد الأطفال وأنا أقترح عليك البديل الأنسب."
-        : "I understand. Before any discount we check staff and transport for that date, and we can adjust the package scope instead of cutting the price. Tell me your budget and how many children, and I'll suggest the closest fit.";
+        ? "أفهمك. قبل أي خصم بنشوف توفر الفريق والتوصيل في نفس اليوم، ونقدر نعدّل حجم الباقة بدل ما ننزّل السعر. قول لي المناسبة وعدد الضيوف وأنا أقترح عليك البديل الأنسب."
+        : "I understand. Before any discount we check staff and transport for that date, and we can adjust the package scope instead of cutting the price. Tell me the occasion and how many guests, and I'll suggest the closest fit.";
     }
     if (has(["متوفر", "متاح", "فاضي", "available", "availability"])) {
       return ar
@@ -799,33 +819,33 @@ const GALLERY = [
     }
     if (has(["دفع", "عربون", "مقدم", "payment", "advance", "deposit", "tabby"])) {
       return ar
-        ? "الترتيب المعتاد للحفلات الخاصة: ٣٠٪ مقدم لتثبيت الحجز و٧٠٪ عند وصول الفريق قبل بداية الحفلة. ده من الملف القديم وبيتأكد في عرض السعر الرسمي، والتوصيل ممكن يكون إضافة."
-        : "The usual private-party arrangement is 30% to hold the booking and 70% when the team arrives before the party starts. That comes from the old file and is confirmed in the official quote; delivery may be extra.";
+        ? "الترتيب المعتاد للحفلات الخاصة: ٣٠٪ مقدم لتثبيت الحجز و٧٠٪ عند وصول الفريق قبل البداية. ده من الملف القديم وبيتأكد في عرض السعر الرسمي، والتوصيل ممكن يكون إضافة."
+        : "The usual private-event arrangement is 30% to hold the booking and 70% when the team arrives before it starts. That comes from the old file and is confirmed in the official quote; delivery may be extra.";
     }
-    if (has(["سعر", "أسعار", "كم", "بكم", "price", "prices", "cost of", "how much"])) {
+    if (has(["سعر", "أسعار", "كم", "بكم", "price", "prices", "how much"])) {
       return ar
-        ? "الباقات عندنا من ١,٠٠٠ درهم لحد ٧,٥٠٠ درهم للحفلة (٣ ساعات):\n• Starter ١,٠٠٠\n• Golden ١,٦٠٠–١,٨٠٠\n• Premier ٢,٣٠٠\n• Royal Platinum ٣,٥٠٠\n• Luxury ٥,٠٠٠\n• Ultra-luxury ٧,٥٠٠\n\nالأسعار دي من ملف قديم ولسه محتاجة تأكيد الشركة. قول لي عدد الأطفال والتاريخ وأنا أقول لك الأنسب."
-        : "Our packages run from AED 1,000 to AED 7,500 per party (3 hours):\n• Starter 1,000\n• Golden 1,600–1,800\n• Premier 2,300\n• Royal Platinum 3,500\n• Luxury 5,000\n• Ultra-luxury 7,500\n\nThese come from an older draft and still need the company's confirmation. Tell me the number of children and the date and I'll point you to the best fit.";
+        ? "الباقات عندنا من ١,٠٠٠ درهم لحد ٧,٥٠٠ درهم للحفلة (٣ ساعات):\n• Starter ١,٠٠٠\n• Golden ١,٦٠٠–١,٨٠٠\n• Premier ٢,٣٠٠\n• Royal Platinum ٣,٥٠٠\n• Luxury ٥,٠٠٠\n• Ultra-luxury ٧,٥٠٠\n\nالباقات دي مبنية على حفلات الأطفال، ولبقية المناسبات بنجهز عرض مخصص. الأسعار من ملف قديم ولسه محتاجة تأكيد الشركة. قول لي المناسبة وعدد الضيوف وأنا أقترح الأنسب."
+        : "Our packages run from AED 1,000 to AED 7,500 per party (3 hours):\n• Starter 1,000\n• Golden 1,600–1,800\n• Premier 2,300\n• Royal Platinum 3,500\n• Luxury 5,000\n• Ultra-luxury 7,500\n\nThese packages are built around children's parties, and for any other celebration we prepare a custom quote. The prices come from an older draft and still need the company's confirmation. Tell me the occasion and how many guests and I'll suggest the closest fit.";
     }
     if (has(["باقة", "باقات", "package", "packages"])) {
       return ar
-        ? "الباقات: Starter (١,٠٠٠)، Golden (١,٦٠٠–١,٨٠٠)، Premier (٢,٣٠٠)، Royal Platinum (٣,٥٠٠)، Luxury (٥,٠٠٠)، Ultra-luxury (٧,٥٠٠). كلها ٣ ساعات. كم عدد الأطفال عندك؟"
-        : "Packages: Starter (1,000), Golden (1,600–1,800), Premier (2,300), Royal Platinum (3,500), Luxury (5,000), Ultra-luxury (7,500). All 3 hours. How many children will there be?";
+        ? "الباقات: Starter (١,٠٠٠)، Golden (١,٦٠٠–١,٨٠٠)، Premier (٢,٣٠٠)، Royal Platinum (٣,٥٠٠)، Luxury (٥,٠٠٠)، Ultra-luxury (٧,٥٠٠)، وكلها ٣ ساعات. دي باقات حفلات الأطفال، وأي مناسبة تانية بنجهز لها عرض مخصص. المناسبة وعدد الضيوف كام؟"
+        : "Packages: Starter (1,000), Golden (1,600–1,800), Premier (2,300), Royal Platinum (3,500), Luxury (5,000), Ultra-luxury (7,500), all 3 hours. These are the children's-party packages, and any other celebration gets a custom quote. What is the occasion and how many guests?";
     }
     if (has(["خدمات", "ديكور", "ترفيه", "ألعاب", "أكل", "service", "services", "decor", "food", "entertainment"])) {
       return ar
-        ? "بنغطي: الديكور (أقواس، بالونات، ركن تصوير)، الترفيه (مهرج، شخصيات، دي جي، رسم على الوجه)، اللعب (نطاطات وزحاليق)، محطات طعام (فشار، آيس كريم، لقيمات، قهوة عربية)، وأثاث وأنشطة للأطفال. تحبي أرشح لك باقة؟"
-        : "We cover decoration (arches, balloons, photo corner), entertainment (clown, mascots, DJ, face painting), play (inflatables and slides), food stations (popcorn, ice cream, luqaimat, Arabic coffee), and kids furniture and activities. Want me to suggest a package?";
+        ? "بنغطي: الديكور (أقواس، بالونات، ركن تصوير)، الترفيه (مهرج، شخصيات، دي جي، رسم على الوجه)، اللعب (نطاطات وزحاليق)، محطات طعام (فشار، آيس كريم، لقيمات، قهوة عربية)، وأثاث وأنشطة. القايمة دي من ملف الشركة ومبنية على حفلات الأطفال، ونجهز منها اللي يناسب مناسبتك. تحب أقترح باقة؟"
+        : "We cover decoration (arches, balloons, photo corner), entertainment (clown, mascots, DJ, face painting), play (inflatables and slides), food stations (popcorn, ice cream, luqaimat, Arabic coffee), and furniture and activities. That list comes from the company file and is built around children's parties; we put together whatever fits your occasion. Want me to suggest a package?";
     }
     if (has(["مدة", "كم ساعة", "ساعات", "duration", "hours"])) {
       return ar
         ? "الحفلة الخاصة عادةً ٣ ساعات، وباقة Luxury بتوصل ٤ ساعات. أي وقت زيادة يتأكد مع الفريق."
-        : "A private party is usually 3 hours, and the Luxury package goes to 4. Any extra time is confirmed with the team.";
+        : "A private event is usually 3 hours, and the Luxury package goes to 4. Any extra time is confirmed with the team.";
     }
     if (has(["وين", "مكان", "موقع", "where", "location", "area", "أين"])) {
       return ar
-        ? "قاعدتنا في النعيمية بعجمان، وبنشتغل في كل الإمارات. أي إمارة حفلتك؟"
-        : "Our base is in Al Nuaimiya, Ajman, and we work across the UAE. Which emirate is your party in?";
+        ? "قاعدتنا في النعيمية بعجمان، وبنشتغل في كل الإمارات. مناسبتك في أي إمارة؟"
+        : "Our base is in Al Nuaimiya, Ajman, and we work across the UAE. Which emirate is your celebration in?";
     }
     if (has(["شكرا", "تمام", "مشكور", "thanks", "thank you", "ok"])) {
       return ar
@@ -834,35 +854,36 @@ const GALLERY = [
     }
     if (has(["سلام", "مرحبا", "هلا", "هاي", "hello", "hi", "hey", "مساء", "صباح"])) {
       return ar
-        ? "أهلاً بك في Magic Moments! بننظم حفلات الأطفال والشركات في الإمارات. عايزة حفلة لتاريخ معين؟"
-        : "Welcome to Magic Moments! We organise children's and corporate parties across the UAE. Are you planning a party for a specific date?";
+        ? "أهلاً بك في Magic Moments! بننظم كل الاحتفالات في الإمارات. قول لي مناسبتك والتاريخ وعدد الضيوف وأنا أساعدك."
+        : "Welcome to Magic Moments! We organise every kind of celebration across the UAE. Tell me the occasion, the date and how many guests and I'll help.";
     }
 
     /* slot filling */
     var missing = [];
+    if (!state.type) missing.push(ar ? "المناسبة" : "the occasion");
     if (!state.date) missing.push(ar ? "التاريخ" : "the date");
     if (!state.place) missing.push(ar ? "الإمارة" : "the emirate");
-    if (!state.kids) missing.push(ar ? "عدد الأطفال" : "the number of children");
+    if (!state.guests) missing.push(ar ? "عدد الضيوف" : "the number of guests");
 
     if (missing.length) {
       return ar
-        ? "تمام. عشان أقترح الباقة المناسبة، ناقصني " + missing.join(" و") + ". " + (summaryLine() ? "\n(سجلت: " + summaryLine() + ")" : "")
-        : "Good. To suggest the right package I still need " + missing.join(" and ") + ". " + (summaryLine() ? "\n(Noted: " + summaryLine() + ")" : "");
+        ? "تمام. عشان أقترح الأنسب، ناقصني " + missing.join(" و") + ". " + (summaryLine() ? "\n(سجلت: " + summaryLine() + ")" : "")
+        : "Good. To suggest the closest fit I still need " + missing.join(" and ") + ". " + (summaryLine() ? "\n(Noted: " + summaryLine() + ")" : "");
     }
 
-    var r = recommend(state.kids);
+    var r = recommend(state.guests);
     if (r) {
       var p1 = PACKAGES.filter(function (x) { return x.id === r.one; })[0];
       var p2 = PACKAGES.filter(function (x) { return x.id === r.two; })[0];
       state.pkg = r.one;
       return ar
-        ? "بالنسبة لـ" + state.kids + " طفل في " + state.place + " يوم " + state.date + "، أقرب باقة هي " + p1[lang].n + " بـ" + p1[lang].p + " درهم، وبديل أكبر هو " + p2[lang].n + " بـ" + p2[lang].p + " درهم.\n\nالسعر ده تقديري لحد ما الشركة تأكد الأرقام والتوفر. تحبي أجهز لك ملخص ترسليه للفريق على واتساب؟"
-        : "For " + state.kids + " children in " + state.place + " on " + state.date + ", the closest fit is " + p1[lang].n + " at AED " + p1[lang].p + ", with a larger alternative in " + p2[lang].n + " at AED " + p2[lang].p + ".\n\nThat price is indicative until the company confirms the numbers and availability. Shall I put a summary together for the team on WhatsApp?";
+        ? "لمناسبة " + state.type + " في " + state.place + " يوم " + state.date + " لـ" + state.guests + " ضيف، أقرب باقة هي " + p1[lang].n + " بـ" + p1[lang].p + " درهم، وبديل أكبر هو " + p2[lang].n + " بـ" + p2[lang].p + " درهم.\n\nالباقات دي مبنية على حفلات الأطفال، ولو مناسبتك غير كده بنجهز عرض مخصص. السعر تقديري لحد ما الشركة تأكد الأرقام والتوفر. تحب أجهز لك الطلب على واتساب؟"
+        : "For " + state.type + " in " + state.place + " on " + state.date + " for " + state.guests + " guests, the closest fit is " + p1[lang].n + " at AED " + p1[lang].p + ", with a larger alternative in " + p2[lang].n + " at AED " + p2[lang].p + ".\n\nThese packages are built around children's parties, and if your celebration is different we prepare a custom quote. The price is indicative until the company confirms the numbers and availability. Shall I put the request together for WhatsApp?";
     }
 
     return ar
-      ? "ما وصلتني التفاصيل كاملة. اكتب لي مثلاً: \"حفلة يوم 20/12 في دبي لعشرين طفل\"، أو اختار من الأزرار فوق."
-      : "I didn't catch the full details. Try something like \"party on 20/12 in Dubai for 20 children\", or pick one of the buttons above.";
+      ? "ما وصلتني التفاصيل كاملة. اكتب لي مثلاً: \"مناسبة يوم 20/12 في دبي لـ30 ضيف\"، أو اختار من الأزرار فوق."
+      : "I didn't catch the full details. Try something like \"celebration on 20/12 in Dubai for 30 guests\", or pick one of the buttons above.";
   }
 
   function send(text) {
@@ -899,8 +920,8 @@ const GALLERY = [
 
   applyLang(lang);
   say(lang === "ar"
-    ? "أهلاً بك في Magic Moments! أنا المساعد الآلي. عايزة حفلة لتاريخ معين، ولا تحبي تعرفي الباقات والأسعار الأول؟"
-    : "Welcome to Magic Moments! I'm the automated assistant. Are you planning a party for a specific date, or would you like to see the packages and prices first?", 400);
+    ? "أهلاً بك في Magic Moments! أنا المساعد الآلي، وبننظم كل الاحتفالات. قول لي مناسبتك والتاريخ وعدد الضيوف وأنا أقترح الأنسب."
+    : "Welcome to Magic Moments! I'm the automated assistant, and we organise every kind of celebration. Tell me the occasion, the date and how many guests and I'll suggest the closest fit.", 400);
 })();
 
 </script>

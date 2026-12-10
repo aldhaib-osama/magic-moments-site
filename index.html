@@ -694,7 +694,7 @@ const GALLERY = [
     var d = t();
     var ty = document.getElementById("fType").value.trim();
     document.getElementById("sheetPrev").innerHTML =
-      "<b>" + d.pkgTitle + ":</b> " + pkgLabel(document.getElementById("fPkg").value) + "\n" +
+      "<b>" + d.fPkg + ":</b> " + pkgLabel(document.getElementById("fPkg").value) + "\n" +
       (ty ? (lang === "ar" ? "المناسبة: " : "Occasion: ") + ty + " • " : "") +
       (lang === "ar" ? "المكان: " : "Location: ") + document.getElementById("fPlace").value +
       " • " + (lang === "ar" ? "الضيوف: " : "Guests: ") + document.getElementById("fGuests").value;

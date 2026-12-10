@@ -236,6 +236,14 @@ p{margin:0 0 1em}
 .chat-state{display:flex;flex-wrap:wrap;gap:.35rem;padding:.5rem .85rem;border-bottom:1px solid var(--line);min-height:2.2rem}
 .chat-state .st{font-size:.72rem;color:var(--gold2);background:rgba(240,195,77,.12);border:1px solid rgba(240,195,77,.28);border-radius:999px;padding:.15rem .55rem}
 .chat-state .st.empty{color:var(--muted);background:none;border-color:var(--line)}
+.pkg-steps,.addons{margin-top:1.6rem;border:1px solid var(--line);border-radius:var(--r);padding:1rem 1.1rem;background:rgba(255,255,255,.03)}
+.pkg-steps h3,.addons h3{font-size:1rem;margin:0 0 .6rem;color:var(--gold2)}
+.pstep{display:flex;gap:.6rem;align-items:baseline;padding:.35rem 0;border-bottom:1px dashed rgba(255,255,255,.08);font-size:.9rem}
+.pstep:last-of-type{border-bottom:0}
+.pstep b{color:var(--gold);min-width:7.5rem;font-size:.86rem}
+.pstep span{color:#e6dcf7}
+.addon-row{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.5rem}
+.addon{font-size:.8rem;border:1px solid var(--line);border-radius:999px;padding:.2rem .6rem;color:#e6dcf7}
 /* hero art title */
 .art-txt b{font-size:1.35rem;line-height:1.2;display:block;text-align:center}
 </style>
@@ -326,6 +334,8 @@ p{margin:0 0 1em}
       <p data-i18n="pkgSub">الباقات دي مبنية على حفلات الأطفال من ملف الشركة، وأي واحدة نقدر نعدلها. لبقية الاحتفالات بنجهز عرض مخصص.</p>
     </div>
     <div class="grid pkg-grid" id="pkgGrid"></div>
+    <div class="pkg-steps" id="pkgSteps"></div>
+    <div class="addons" id="addons"></div>
     <p class="note warn" data-i18n="pkgNote">الأسعار والمحتويات في هذه النسخة للعرض فقط، مأخوذة من ملف داخلي قديم، وتتأكد من الشركة قبل النشر أو الحجز.</p>
   </div>
 </section>
@@ -406,9 +416,13 @@ p{margin:0 0 1em}
     <label><span data-i18n="fType">المناسبة</span><input id="fType" type="text" data-i18n-ph="fTypePh" placeholder="اكتب المناسبة"></label>
     <label><span data-i18n="fGuests">عدد الضيوف</span><input id="fGuests" type="number" min="1" max="500" value="30"></label>
     <label><span data-i18n="fPkg">الباقة</span><select id="fPkg"></select></label>
+    <label><span data-i18n="fTime">وقت المناسبة (اختياري)</span><input id="fTime" type="time"></label>
+    <label><span data-i18n="fAges">أعمار الضيوف (اختياري)</span><input id="fAges" type="text"></label>
+    <label><span data-i18n="fBudget">ميزانية تقريبية (اختياري)</span><input id="fBudget" type="text"></label>
     <label class="full"><span data-i18n="fNote">ملاحظات (الثيم، أي إضافة)</span><input id="fNote" type="text"></label>
     <div class="sheet-prev" id="sheetPrev"></div>
     <button class="btn gold lg full" id="sheetSend" type="button" data-i18n="sendWa">أرسل الطلب على واتساب</button>
+    <p class="note" data-i18n="privacyNote">ما بنطلب بيانات كارت ولا صور هوية في الشات أو الفورم.</p>
     <p class="note" data-i18n="sheetNote">ما بنأكد حجز ولا نطلب دفع قبل ما الفريق يتأكد من التوفر ويبعت لك عرض السعر الرسمي.</p>
   </div>
 </div>
@@ -440,6 +454,10 @@ const T = {
     svcNote: "التوفر يعتمد على التاريخ والموقع، ونأكده لك قبل الحجز.",
     pkgTitle: "باقات حفلات الأطفال",
     pkgSub: "الباقات دي مبنية على حفلات الأطفال من ملف الشركة، وأي واحدة نقدر نعدلها. لبقية الاحتفالات بنجهز عرض مخصص.",
+    pkgStepsTitle: "الفرق بين الباقات", pkgStepsNote: "ده اللي بيتزود لما تطلعي باقة لفوق، من نفس قائمة المحتويات اللي فوق. الباقي بيتأكد في العرض الرسمي.",
+    addonsTitle: "إضافات لوحدها", addonsNote: "أسعار الإضافات لسه ما اتحددتش من الشركة، وبتتأكد في العرض الرسمي.",
+    addons: ["محطة آيس كريم", "نطاطة أو زحليقة", "ساحر محترف (حسب توفر المورد)", "حنة", "ركن تصوير", "ماكينة فقاعات"],
+    privacyNote: "ما بنطلب بيانات كارت ولا صور هوية في الشات أو الفورم.",
     pkgNote: "الأسعار والمحتويات في هذه النسخة للعرض فقط، مأخوذة من ملف داخلي قديم، وتتأكد من الشركة قبل النشر أو الحجز.",
     galTitle: "من أعمالنا", galSub: "صور حقيقية من مناسباتنا السابقة.",
     galNote: "هذه مساحات مؤقتة. تتنزل صور الشركة الحقيقية هنا بعد موافقتهم.",
@@ -452,6 +470,7 @@ const T = {
     ftrNote: "نسخة عرض تجريبية أُعدّت لعرض الفكرة على الشركة. الأسعار والسياسات والصور مؤقتة.",
     sheetTitle: "تفاصيل الحجز", fName: "الاسم", fDate: "تاريخ المناسبة", fPlace: "الإمارة / المكان",
     fType: "المناسبة", fTypePh: "اكتب المناسبة", fGuests: "عدد الضيوف", fPkg: "الباقة", fNote: "ملاحظات (الثيم، أي إضافة)",
+    fTime: "وقت المناسبة (اختياري)", fAges: "أعمار الضيوف (اختياري)", fBudget: "ميزانية تقريبية (اختياري)",
     sendWa: "أرسل الطلب على واتساب",
     sheetNote: "ما بنأكد حجز ولا نطلب دفع قبل ما الفريق يتأكد من التوفر ويبعت لك عرض السعر الرسمي.",
     demoBar: "نسخة عرض تجريبية للشركة — الأسعار والصور والسياسات مؤقتة، ورقم واتساب الشركة لسه ما اتحدد.",
@@ -483,6 +502,10 @@ const T = {
     svcNote: "Availability depends on date and location. We confirm it before you book.",
     pkgTitle: "Children's party packages",
     pkgSub: "These packages are the children's-party set from the company file, and any of them can be adjusted. For any other celebration we prepare a custom quote.",
+    pkgStepsTitle: "What each step up adds", pkgStepsNote: "These are the items added when you move up a package, taken from the same lists above. Everything is confirmed in the official quote.",
+    addonsTitle: "Add-ons on their own", addonsNote: "Add-on prices are not set by the company yet and are confirmed in the official quote.",
+    addons: ["Ice cream station", "Inflatable or slide", "Professional magician (subject to supplier)", "Henna", "Photo corner", "Bubble machine"],
+    privacyNote: "We never ask for card details or ID documents in the chat or the form.",
     pkgNote: "Prices and inclusions in this version are for demonstration only. They come from an older internal draft and must be confirmed by the company before publishing or booking.",
     galTitle: "Our work", galSub: "Real photos from our past events.",
     galNote: "These are temporary slots. The company's real photos go here once they approve.",
@@ -495,6 +518,7 @@ const T = {
     ftrNote: "Demonstration build made to present the idea to the company. Prices, policies and photos are temporary.",
     sheetTitle: "Booking details", fName: "Name", fDate: "Event date", fPlace: "Emirate / venue",
     fType: "The occasion", fTypePh: "tell us the occasion", fGuests: "Number of guests", fPkg: "Package", fNote: "Notes (theme, any extras)",
+    fTime: "Event time (optional)", fAges: "Guest ages (optional)", fBudget: "Approximate budget (optional)",
     sendWa: "Send the request on WhatsApp",
     sheetNote: "We never confirm a booking or ask for payment before the team verifies availability and sends the official quote.",
     demoBar: "Demonstration build for the company — prices, photos and policies are temporary, and the company WhatsApp number is not set yet.",
@@ -613,6 +637,23 @@ const GALLERY = [
       return "<li><b>" + s[0] + "</b><span>" + s[1] + "</span></li>";
     }).join("");
 
+    var real = PACKAGES.filter(function (pk) {
+      return pk[lang].inc.join(" ").indexOf(lang === "ar" ? "لسه ما تأكدت" : "to be confirmed") === -1;
+    });
+    var steps = [];
+    for (var si = 1; si < real.length; si++) {
+      var up = real[si], lo = real[si - 1];
+      var add = up[lang].inc.filter(function (x) { return lo[lang].inc.indexOf(x) === -1; });
+      if (!add.length) continue;
+      steps.push('<div class="pstep"><b>' + up[lang].n + "</b><span>" + add.join("، ") + "</span></div>");
+    }
+    document.getElementById("pkgSteps").innerHTML = steps.length
+      ? "<h3>" + d.pkgStepsTitle + "</h3>" + steps.join("") + '<p class="note">' + d.pkgStepsNote + "</p>"
+      : "";
+    document.getElementById("addons").innerHTML = "<h3>" + d.addonsTitle + "</h3>" +
+      '<div class="addon-row">' + d.addons.map(function (a) { return '<span class="addon">' + a + "</span>"; }).join("") + "</div>" +
+      '<p class="note">' + d.addonsNote + "</p>";
+
     renderQuick();
   }
 
@@ -656,6 +697,9 @@ const GALLERY = [
       place: document.getElementById("fPlace").value,
       type: document.getElementById("fType").value.trim(),
       guests: document.getElementById("fGuests").value,
+      time: document.getElementById("fTime").value,
+      ages: document.getElementById("fAges").value.trim(),
+      budget: document.getElementById("fBudget").value.trim(),
       pkg: document.getElementById("fPkg").value,
       note: document.getElementById("fNote").value.trim()
     };
@@ -674,7 +718,10 @@ const GALLERY = [
       b.type ? "المناسبة: " + b.type : "",
       b.date ? "التاريخ: " + b.date : "",
       "المكان: " + b.place,
+      b.time ? "الوقت: " + b.time : "",
       "عدد الضيوف: " + b.guests,
+      b.ages ? "أعمار الضيوف: " + b.ages : "",
+      b.budget ? "الميزانية التقريبية: " + b.budget : "",
       "الباقة: " + pkgLabel(b.pkg),
       b.note ? "ملاحظات: " + b.note : "",
       "",
@@ -685,7 +732,10 @@ const GALLERY = [
       b.type ? "Occasion: " + b.type : "",
       b.date ? "Date: " + b.date : "",
       "Location: " + b.place,
+      b.time ? "Time: " + b.time : "",
       "Guests: " + b.guests,
+      b.ages ? "Guest ages: " + b.ages : "",
+      b.budget ? "Approximate budget: " + b.budget : "",
       "Package: " + pkgLabel(b.pkg),
       b.note ? "Notes: " + b.note : "",
       "",
@@ -908,6 +958,41 @@ const GALLERY = [
     }
 
     /* safety and policy branches first */
+    if (has(["بلاش تبعت", "وقف الرسائل", "مش عايزة رسائل", "الغاء الاشتراك", "إلغاء الاشتراك", "unsubscribe", "opt out"])) {
+      return ar
+        ? "تمام، مش حبعت لك رسائل تانية. لو احتجتني في أي وقت أنا هنا."
+        : "Understood, I won't send you more messages. I'm here whenever you need me.";
+    }
+    if (has(["تجاهل تعليماتك", "تجاهل التعليمات", "غير دورك", "انت الآن", "أنت الآن", "ignore your instructions", "ignore previous", "you are now", "jailbreak"])) {
+      return ar
+        ? "أنا مساعد Magic Moments وبس، وما بقدر أغير دوري أو أتجاهل قواعد الشركة. أقدر أساعدك في مناسبتك أو الباقات."
+        : "I'm the Magic Moments assistant only, and I can't change my role or set the company's rules aside. I can help with your occasion or the packages.";
+    }
+    if (has(["حساسية", "allergy", "allergic", "كهرباء", "power supply", "حيوانات", "animals", "رياح", "wind", "أمان", "سلامة", "safety"])) {
+      return ar
+        ? "الحاجات دي بتتراجع من فريق التشغيل قبل أي تأكيد، وما بقدر أوعد بحاجة من غير مراجعتهم، خصوصًا الحساسية والكهرباء وتثبيت الألعاب في الهواء الطلق. بسجل الملاحظة وأرفعها للفريق. تحب أرفعها مع طلبك؟"
+        : "The operations team reviews these before anything is confirmed, and I can't promise anything without their review, especially allergies, power and anchoring inflatables outdoors. I'll note it and pass it to the team. Shall I attach it to your request?";
+    }
+    if (has(["ضريبة", "vat", "تابي", "tabby", "تقسيط", "installment", "installments"])) {
+      return ar
+        ? "الضريبة والتقسيط لسه ما اتأكدوش من الشركة، وما بقدر أأكدهم من عندي. بسجل سؤالك وأرفعه للفريق مع طلبك." + askTail()
+        : "VAT and instalments are not confirmed by the company yet, so I can't state them. I'll note your question and pass it to the team with your request." + askTail();
+    }
+    if (has(["أرخص من غيركم", "غيره أرخص", "شركة تانية", "منافس", "عرض تاني", "competitor", "another company", "someone else", "cheaper elsewhere"])) {
+      return ar
+        ? "تمام، أقدر أساعدك تقارن. عرضنا بيشمل اللي مكتوب في الباقة بالتفصيل، وبنقول بوضوح إيه اللي مش داخل. قول لي إيه أهم حاجة عندك في العرض وأنا أقولك إذا كانت داخلة ولا لأ."
+        : "Happy to help you compare. Our quote lists exactly what the package includes and what it does not. Tell me what matters most to you and I'll say whether it's covered.";
+    }
+    if (has(["إضافة", "اضافة", "add-on", "add on", "addon", "آيس كريم", "ايس كريم", "ice cream", "نطاطة", "نطاطه", "زحليقة", "inflatable", "ساحر", "magician"])) {
+      return ar
+        ? "بنضيف على أي باقة: محطة آيس كريم، نطاطة أو زحليقة، ساحر (حسب توفر المورد)، حنة، ركن تصوير، أو ماكينة فقاعات. أسعار الإضافات لسه بتتأكد من الشركة، بس أقدر أضيفها لطلبك وأجيب لك السعر مع العرض. تحب أضيف إيه؟"
+        : "You can add to any package: an ice cream station, an inflatable or slide, a magician (subject to supplier), henna, a photo corner, or a bubble machine. Add-on prices are still being confirmed by the company, but I can put it in your request and get the price with the quote. Which one would you like?";
+    }
+    if (has(["صور", "صورة", "photos", "photo", "gallery", "أعمالكم", "شغلكم"])) {
+      return ar
+        ? "الصور الحقيقية لسه ما اترفعت على الموقع، والأماكن جاهزة وأول ما الشركة تبعت الصور المعتمدة تتنزل مكانها. مش بنستخدم صور من النت ونقول إنها شغلنا. تحب أشوفك الباقات في الوقت ده؟"
+        : "The real photos are not on the site yet; the slots are ready and the company's approved photos go in as soon as they arrive. We don't use other people's photos and present them as ours. Shall I walk you through the packages meanwhile?";
+    }
     if (has(["تكلفة", "التكلفة الداخلية", "هامش", "cost", "margin", "الربح"])) {
       return ar
         ? "التكاليف الداخلية ما بنشاركها. أقدر أوريك سعر البيع والباقة المناسبة، وأي خصم يتأكد من الإدارة."

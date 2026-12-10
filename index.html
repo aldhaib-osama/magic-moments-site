@@ -1139,9 +1139,9 @@ const GALLERY = [
 
     /* one answer to one question: if a single detail is left, take her words as that detail */
     var miss = missingList();
-    if (miss.length === 1 && got.length === 0) {
+    if (miss.length === 1 && got.length === 0 && changed.length === 0) {
       var v = raw.trim();
-      if (v.length >= 1 && v.length <= 40) {
+      if (v.length >= 1 && v.length <= 40 && !/^[\d\s.,٪%+-]+$/.test(v)) {
         if (!state.type) state.type = v;
         else if (!state.date) state.date = v;
         else if (!state.place) state.place = v;

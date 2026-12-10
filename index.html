@@ -233,6 +233,9 @@ p{margin:0 0 1em}
   .bal{opacity:.55}
 }
 
+.chat-state{display:flex;flex-wrap:wrap;gap:.35rem;padding:.5rem .85rem;border-bottom:1px solid var(--line);min-height:2.2rem}
+.chat-state .st{font-size:.72rem;color:var(--gold2);background:rgba(240,195,77,.12);border:1px solid rgba(240,195,77,.28);border-radius:999px;padding:.15rem .55rem}
+.chat-state .st.empty{color:var(--muted);background:none;border-color:var(--line)}
 /* hero art title */
 .art-txt b{font-size:1.35rem;line-height:1.2;display:block;text-align:center}
 </style>
@@ -359,6 +362,7 @@ p{margin:0 0 1em}
         <b data-i18n="chatName">مساعد Magic Moments</b>
         <i data-i18n="chatStatus">نسخة تجريبية</i>
       </div>
+      <div class="chat-state" id="chatState" aria-live="polite"></div>
       <div class="chat-log" id="chatLog" aria-live="polite"></div>
       <div class="chat-quick" id="chatQuick"></div>
       <form class="chat-form" id="chatForm" autocomplete="off">
@@ -772,40 +776,111 @@ const GALLERY = [
     return bits.join(" • ");
   }
 
+  /* ---------- slot capture ---------- */
+  function normDigits(v) {
+    return String(v)
+      .replace(/[٠-٩]/g, function (d) { return String("٠١٢٣٤٥٦٧٨٩".indexOf(d)); })
+      .replace(/[۰-۹]/g, function (d) { return String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)); });
+  }
+
+  var MONTH_RE = /(يناير|فبراير|مارس|أبريل|ابريل|مايو|يونيو|يوليو|أغسطس|اغسطس|سبتمبر|أكتوبر|اكتوبر|نوفمبر|ديسمبر|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/;
+  var RELDATE_RE = /(بعد بكرة|بعد بكره|بكرة|بكره|الأسبوع الجاي|الاسبوع الجاي|الأسبوع القادم|الاسبوع القادم|الشهر الجاي|الشهر القادم|next week|next month|tomorrow)/;
+  var PLACES = [
+    ["دبي", ["دبي", "دبى", "dubai"]],
+    ["عجمان", ["عجمان", "ajman"]],
+    ["الشارقة", ["الشارقة", "الشارقه", "sharjah"]],
+    ["أبوظبي", ["أبوظبي", "ابوظبي", "أبو ظبي", "ابو ظبي", "abu dhabi"]],
+    ["رأس الخيمة", ["رأس الخيمة", "راس الخيمة", "ras al khaimah", "ras al"]],
+    ["الفجيرة", ["الفجيرة", "الفجيره", "fujairah"]],
+    ["أم القيوين", ["أم القيوين", "ام القيوين", "umm al quwain", "umm al"]],
+    ["خارج الإمارات", ["خارج الإمارات", "خارج الامارات", "outside the uae", "outside uae"]]
+  ];
+  var OCC = [
+    [/(عيد\s*ميلاد|birthday)/, "عيد ميلاد", "a birthday"],
+    [/(تخرج|graduation)/, "تخرج", "a graduation"],
+    [/(خطوب|engagement)/, "خطوبة", "an engagement"],
+    [/(عرس|زفاف|wedding)/, "عرس", "a wedding"],
+    [/(حنة|حنه|henna)/, "ليلة حنة", "a henna night"],
+    [/(شرك|corporate|company)/, "مناسبة شركة", "a corporate event"],
+    [/(وطني|national day)/, "اليوم الوطني", "National Day"],
+    [/(حفل|مناسب|احتفال|لمّة|لمة|تجميع|party|event|celebrat|occasion|gather)/, "مناسبة", "a celebration"]
+  ];
+
+  function findDate(s) {
+    var m = s.match(/(\d{1,2})\s*[\/\-.]\s*(\d{1,2})(\s*[\/\-.]\s*\d{2,4})?/);
+    if (m) return m[0].replace(/\s+/g, "");
+    m = s.match(/(\d{1,2})\s*(?:من\s*)?(?:شهر\s*)?(يناير|فبراير|مارس|أبريل|ابريل|مايو|يونيو|يوليو|أغسطس|اغسطس|سبتمبر|أكتوبر|اكتوبر|نوفمبر|ديسمبر|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/);
+    if (m) return m[1] + " " + m[2];
+    m = s.match(RELDATE_RE);
+    if (m) return m[0];
+    return "";
+  }
+  function findGuests(s) {
+    var m = s.match(/(\d{1,4})\s*(?:ضيف|ضيوف|شخص|أشخاص|مدعو|guest|guests|people|pax)/);
+    if (m) return m[1];
+    m = s.match(/(?:ل\s*ـ?\s*|for\s+)(\d{1,4})/);
+    if (m) return m[1];
+    return "";
+  }
+  function findPlace(s) {
+    for (var i = 0; i < PLACES.length; i++) {
+      for (var j = 0; j < PLACES[i][1].length; j++) {
+        if (s.indexOf(PLACES[i][1][j]) > -1) return PLACES[i][0];
+      }
+    }
+    return "";
+  }
+  function missingList() {
+    var ar = lang === "ar", m = [];
+    if (!state.type) m.push(ar ? "المناسبة" : "the occasion");
+    if (!state.date) m.push(ar ? "التاريخ" : "the date");
+    if (!state.place) m.push(ar ? "الإمارة" : "the emirate");
+    if (!state.guests) m.push(ar ? "عدد الضيوف" : "the number of guests");
+    return m;
+  }
+  function askTail() {
+    var m = missingList(), ar = lang === "ar";
+    if (!m.length) return "";
+    return (ar ? " ناقصني " : " I still need ") + m.join(ar ? " و" : " and ") + ".";
+  }
+  function notedLine() {
+    var s = summaryLine();
+    if (!s) return "";
+    return (lang === "ar" ? "سجلت: " : "Noted: ") + s + "\n";
+  }
+  function renderState() {
+    var el = document.getElementById("chatState");
+    if (!el) return;
+    var d = t(), bits = [];
+    if (state.type) bits.push(d.fType + ": " + state.type);
+    if (state.date) bits.push(d.fDate + ": " + state.date);
+    if (state.place) bits.push(d.fPlace + ": " + state.place);
+    if (state.guests) bits.push(d.fGuests + ": " + state.guests);
+    el.innerHTML = bits.length
+      ? bits.map(function (b) { return '<span class="st">' + b + "</span>"; }).join("")
+      : '<span class="st empty">' + (lang === "ar" ? "لسه ما سجلت شي" : "nothing captured yet") + "</span>";
+  }
+
   function reply(input) {
-    var s = input.toLowerCase().trim();
+    var raw = String(input || "");
+    var s = normDigits(raw).toLowerCase().trim();
     var ar = lang === "ar";
     var has = function (words) { return words.some(function (w) { return s.indexOf(w) > -1; }); };
+    var got = [];
 
-    /* capture slots */
-    var dmy = s.match(/(\d{1,2})[\/\-.](\d{1,2})([\/\-.](\d{2,4}))?/);
-    if (dmy) state.date = dmy[0];
-    var num = s.match(/\d{1,4}/);
-    var gm = s.match(/(\d{1,4})\s*(?:ضيف|ضيوف|شخص|أشخاص|مدعو|guest|guests|people|pax)/);
-    if (!gm) gm = s.match(/(?:ل\s*ـ?\s*|for\s+)(\d{1,4})/);
-    if (gm) state.guests = gm[1];
-    ["دبي", "عجمان", "الشارقة", "أبوظبي", "ابوظبي", "رأس الخيمة", "الفجيرة", "أم القيوين",
-      "dubai", "ajman", "sharjah", "abu dhabi", "ras al", "fujairah", "umm al"].forEach(function (p) {
-      if (s.indexOf(p) > -1 && !state.place) state.place = p;
-    });
-    ["مهرج", "ديزني", "أميرات", "princess", "disney", "clown", "سبايدر", "spider", "فقاعات", "ذهبي", "وردي", "gold", "pink"].forEach(function (th) {
-      if (s.indexOf(th) > -1 && !state.theme) state.theme = th;
-    });
-    /* the occasion is whatever she calls it, kept as free text */
+    /* capture every detail this one message gives, in a single pass */
+    var dv = findDate(s); if (dv && !state.date) { state.date = dv; got.push("date"); }
+    var gv = findGuests(s); if (gv && !state.guests) { state.guests = gv; got.push("guests"); }
+    var pv = findPlace(s); if (pv && !state.place) { state.place = pv; got.push("place"); }
     if (!state.type) {
-      var OCC = [
-        [/(عيد\s*ميلاد|birthday)/, "عيد ميلاد", "a birthday"],
-        [/(تخرج|graduation)/, "تخرج", "a graduation"],
-        [/(خطوب|engagement)/, "خطوبة", "an engagement"],
-        [/(عرس|زفاف|wedding)/, "عرس", "a wedding"],
-        [/(حنة|حنه|henna)/, "ليلة حنة", "a henna night"],
-        [/(شرك|corporate|company)/, "مناسبة شركة", "a corporate event"],
-        [/(وطني|national day)/, "اليوم الوطني", "National Day"],
-        [/(حفل|مناسب|احتفال|لمّة|لمة|تجميع|party|event|celebrat|occasion|gather)/, "مناسبة", "a celebration"]
-      ];
       for (var oi = 0; oi < OCC.length; oi++) {
-        if (OCC[oi][0].test(s)) { state.type = ar ? OCC[oi][1] : OCC[oi][2]; break; }
+        if (OCC[oi][0].test(s)) { state.type = ar ? OCC[oi][1] : OCC[oi][2]; got.push("type"); break; }
       }
+    }
+    if (!state.theme) {
+      ["مهرج", "ديزني", "أميرات", "princess", "disney", "clown", "سبايدر", "spider", "فقاعات", "ذهبي", "وردي", "gold", "pink"].forEach(function (th) {
+        if (s.indexOf(th) > -1 && !state.theme) state.theme = th;
+      });
     }
 
     /* safety and policy branches first */
@@ -821,13 +896,13 @@ const GALLERY = [
     }
     if (has(["خصم", "تخفيض", "أرخص", "discount", "cheaper", "budget"])) {
       return ar
-        ? "أفهمك. قبل أي خصم بنشوف توفر الفريق والتوصيل في نفس اليوم، ونقدر نعدّل حجم الباقة بدل ما ننزّل السعر. قول لي المناسبة وعدد الضيوف وأنا أقترح عليك البديل الأنسب."
-        : "I understand. Before any discount we check staff and transport for that date, and we can adjust the package scope instead of cutting the price. Tell me the occasion and how many guests, and I'll suggest the closest fit.";
+        ? "أفهمك. قبل أي خصم بنشوف توفر الفريق والتوصيل في نفس اليوم، ونقدر نعدّل حجم الباقة بدل ما ننزّل السعر." + askTail()
+        : "I understand. Before any discount we check staff and transport for that date, and we can adjust the package scope instead of cutting the price." + askTail();
     }
     if (has(["متوفر", "متاح", "فاضي", "available", "availability"])) {
       return ar
-        ? "التوفر بيتأكد من التقويم والمخزون والفريق. ما بقدر أوعدك بتاريخ من غير ما الفريق يراجعه. ابعت لي التاريخ والإمارة وأنا أرفع الطلب للتأكيد."
-        : "Availability is checked against the calendar, stock and staff. I can't promise a date without that check. Send me the date and emirate and I'll pass the request for confirmation.";
+        ? "التوفر بيتأكد من التقويم والمخزون والفريق. ما بقدر أوعدك بتاريخ من غير ما الفريق يراجعه." + askTail()
+        : "Availability is checked against the calendar, stock and staff. I can't promise a date without that check." + askTail();
     }
     if (has(["دفع", "عربون", "مقدم", "payment", "advance", "deposit", "tabby"])) {
       return ar
@@ -836,18 +911,18 @@ const GALLERY = [
     }
     if (has(["سعر", "أسعار", "كم", "بكم", "price", "prices", "how much"])) {
       return ar
-        ? "الباقات عندنا من ١,٠٠٠ درهم لحد ٧,٥٠٠ درهم للحفلة (٣ ساعات):\n• Starter ١,٠٠٠\n• Golden ١,٦٠٠–١,٨٠٠\n• Premier ٢,٣٠٠\n• Royal Platinum ٣,٥٠٠\n• Luxury ٥,٠٠٠\n• Ultra-luxury ٧,٥٠٠\n\nالباقات دي مبنية على حفلات الأطفال، ولبقية المناسبات بنجهز عرض مخصص. الأسعار من ملف قديم ولسه محتاجة تأكيد الشركة. قول لي المناسبة وعدد الضيوف وأنا أقترح الأنسب."
-        : "Our packages run from AED 1,000 to AED 7,500 per party (3 hours):\n• Starter 1,000\n• Golden 1,600–1,800\n• Premier 2,300\n• Royal Platinum 3,500\n• Luxury 5,000\n• Ultra-luxury 7,500\n\nThese packages are built around children's parties, and for any other celebration we prepare a custom quote. The prices come from an older draft and still need the company's confirmation. Tell me the occasion and how many guests and I'll suggest the closest fit.";
+        ? "الباقات عندنا من ١,٠٠٠ درهم لحد ٧,٥٠٠ درهم للحفلة (٣ ساعات):\n• Starter ١,٠٠٠\n• Golden ١,٦٠٠–١,٨٠٠\n• Premier ٢,٣٠٠\n• Royal Platinum ٣,٥٠٠\n• Luxury ٥,٠٠٠\n• Ultra-luxury ٧,٥٠٠\n\nالباقات دي مبنية على حفلات الأطفال، ولبقية المناسبات بنجهز عرض مخصص. الأسعار من ملف قديم ولسه محتاجة تأكيد الشركة." + askTail()
+        : "Our packages run from AED 1,000 to AED 7,500 per party (3 hours):\n• Starter 1,000\n• Golden 1,600–1,800\n• Premier 2,300\n• Royal Platinum 3,500\n• Luxury 5,000\n• Ultra-luxury 7,500\n\nThese packages are built around children's parties, and for any other celebration we prepare a custom quote. The prices come from an older draft and still need the company's confirmation." + askTail();
     }
     if (has(["باقة", "باقات", "package", "packages"])) {
       return ar
-        ? "الباقات: Starter (١,٠٠٠)، Golden (١,٦٠٠–١,٨٠٠)، Premier (٢,٣٠٠)، Royal Platinum (٣,٥٠٠)، Luxury (٥,٠٠٠)، Ultra-luxury (٧,٥٠٠)، وكلها ٣ ساعات. دي باقات حفلات الأطفال، وأي مناسبة تانية بنجهز لها عرض مخصص. المناسبة وعدد الضيوف كام؟"
-        : "Packages: Starter (1,000), Golden (1,600–1,800), Premier (2,300), Royal Platinum (3,500), Luxury (5,000), Ultra-luxury (7,500), all 3 hours. These are the children's-party packages, and any other celebration gets a custom quote. What is the occasion and how many guests?";
+        ? "الباقات: Starter (١,٠٠٠)، Golden (١,٦٠٠–١,٨٠٠)، Premier (٢,٣٠٠)، Royal Platinum (٣,٥٠٠)، Luxury (٥,٠٠٠)، Ultra-luxury (٧,٥٠٠)، وكلها ٣ ساعات. دي باقات حفلات الأطفال، وأي مناسبة تانية بنجهز لها عرض مخصص." + askTail()
+        : "Packages: Starter (1,000), Golden (1,600–1,800), Premier (2,300), Royal Platinum (3,500), Luxury (5,000), Ultra-luxury (7,500), all 3 hours. These are the children's-party packages, and any other celebration gets a custom quote." + askTail();
     }
     if (has(["خدمات", "ديكور", "ترفيه", "ألعاب", "أكل", "service", "services", "decor", "food", "entertainment"])) {
       return ar
-        ? "بنغطي: الديكور (أقواس، بالونات، ركن تصوير)، الترفيه (مهرج، شخصيات، دي جي، رسم على الوجه)، اللعب (نطاطات وزحاليق)، محطات طعام (فشار، آيس كريم، لقيمات، قهوة عربية)، وأثاث وأنشطة. القايمة دي من ملف الشركة ومبنية على حفلات الأطفال، ونجهز منها اللي يناسب مناسبتك. تحب أقترح باقة؟"
-        : "We cover decoration (arches, balloons, photo corner), entertainment (clown, mascots, DJ, face painting), play (inflatables and slides), food stations (popcorn, ice cream, luqaimat, Arabic coffee), and furniture and activities. That list comes from the company file and is built around children's parties; we put together whatever fits your occasion. Want me to suggest a package?";
+        ? "بنغطي: الديكور (أقواس، بالونات، ركن تصوير)، الترفيه (مهرج، شخصيات، دي جي، رسم على الوجه)، اللعب (نطاطات وزحاليق)، محطات طعام (فشار، آيس كريم، لقيمات، قهوة عربية)، وأثاث وأنشطة. القايمة دي من ملف الشركة ومبنية على حفلات الأطفال، ونجهز منها اللي يناسب مناسبتك." + askTail()
+        : "We cover decoration (arches, balloons, photo corner), entertainment (clown, mascots, DJ, face painting), play (inflatables and slides), food stations (popcorn, ice cream, luqaimat, Arabic coffee), and furniture and activities. That list comes from the company file and is built around children's parties; we put together whatever fits your occasion." + askTail();
     }
     if (has(["مدة", "كم ساعة", "ساعات", "duration", "hours"])) {
       return ar
@@ -856,31 +931,35 @@ const GALLERY = [
     }
     if (has(["وين", "مكان", "موقع", "where", "location", "area", "أين"])) {
       return ar
-        ? "قاعدتنا في النعيمية بعجمان، وبنشتغل في كل الإمارات. مناسبتك في أي إمارة؟"
-        : "Our base is in Al Nuaimiya, Ajman, and we work across the UAE. Which emirate is your celebration in?";
+        ? "قاعدتنا في النعيمية بعجمان، وبنشتغل في كل الإمارات." + askTail()
+        : "Our base is in Al Nuaimiya, Ajman, and we work across the UAE." + askTail();
     }
     if (has(["شكرا", "تمام", "مشكور", "thanks", "thank you", "ok"])) {
       return ar
-        ? "العفو. لو حبيت، أقدر أجهز لك ملخص وأرسله على واتساب للفريق."
-        : "You're welcome. I can put a summary together and send it to the team on WhatsApp if you like.";
+        ? "العفو." + askTail()
+        : "You're welcome." + askTail();
     }
     if (has(["سلام", "مرحبا", "هلا", "هاي", "hello", "hi", "hey", "مساء", "صباح"])) {
       return ar
-        ? "أهلاً بك في Magic Moments! بننظم كل الاحتفالات في الإمارات. قول لي مناسبتك والتاريخ وعدد الضيوف وأنا أساعدك."
-        : "Welcome to Magic Moments! We organise every kind of celebration across the UAE. Tell me the occasion, the date and how many guests and I'll help.";
+        ? "أهلاً بك في Magic Moments! بننظم كل الاحتفالات في الإمارات." + askTail()
+        : "Welcome to Magic Moments! We organise every kind of celebration across the UAE." + askTail();
     }
 
-    /* slot filling */
-    var missing = [];
-    if (!state.type) missing.push(ar ? "المناسبة" : "the occasion");
-    if (!state.date) missing.push(ar ? "التاريخ" : "the date");
-    if (!state.place) missing.push(ar ? "الإمارة" : "the emirate");
-    if (!state.guests) missing.push(ar ? "عدد الضيوف" : "the number of guests");
+    /* one answer to one question: if a single detail is left, take her words as that detail */
+    var miss = missingList();
+    if (miss.length === 1 && got.length === 0) {
+      var v = raw.trim();
+      if (v.length >= 1 && v.length <= 40) {
+        if (!state.type) state.type = v;
+        else if (!state.date) state.date = v;
+        else if (!state.place) state.place = v;
+        else state.guests = normDigits(v);
+        miss = missingList();
+      }
+    }
 
-    if (missing.length) {
-      return ar
-        ? "تمام. عشان أقترح الأنسب، ناقصني " + missing.join(" و") + ". " + (summaryLine() ? "\n(سجلت: " + summaryLine() + ")" : "")
-        : "Good. To suggest the closest fit I still need " + missing.join(" and ") + ". " + (summaryLine() ? "\n(Noted: " + summaryLine() + ")" : "");
+    if (miss.length) {
+      return notedLine() + (ar ? "ناقصني " : "I still need ") + miss.join(ar ? " و" : " and ") + ".";
     }
 
     var r = recommend(state.guests);
@@ -894,15 +973,18 @@ const GALLERY = [
     }
 
     return ar
-      ? "ما وصلتني التفاصيل كاملة. اكتب لي مثلاً: \"مناسبة يوم 20/12 في دبي لـ30 ضيف\"، أو اختار من الأزرار فوق."
-      : "I didn't catch the full details. Try something like \"celebration on 20/12 in Dubai for 30 guests\", or pick one of the buttons above.";
+      ? "عايزة أعرف عدد الضيوف رقم عشان أقترح الباقة المناسبة."
+      : "Tell me the number of guests as a figure so I can suggest the right package.";
   }
+
 
   function send(text) {
     if (!text || !text.trim()) return;
     add(text, "me");
     document.getElementById("chatInput").value = "";
-    say(reply(text), 550);
+    var r = reply(text);
+    renderState();
+    say(r, 550);
   }
 
   document.getElementById("chatForm").addEventListener("submit", function (e) {
@@ -931,6 +1013,7 @@ const GALLERY = [
   document.getElementById("langBtn2").addEventListener("click", function () { applyLang(lang === "ar" ? "en" : "ar"); });
 
   applyLang(lang);
+  renderState();
   say(lang === "ar"
     ? "أهلاً بك في Magic Moments! أنا المساعد الآلي، وبننظم كل الاحتفالات. قول لي مناسبتك والتاريخ وعدد الضيوف وأنا أقترح الأنسب."
     : "Welcome to Magic Moments! I'm the automated assistant, and we organise every kind of celebration. Tell me the occasion, the date and how many guests and I'll suggest the closest fit.", 400);

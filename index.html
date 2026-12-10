@@ -781,8 +781,9 @@ const GALLERY = [
     var dmy = s.match(/(\d{1,2})[\/\-.](\d{1,2})([\/\-.](\d{2,4}))?/);
     if (dmy) state.date = dmy[0];
     var num = s.match(/\d{1,4}/);
-    if (has(["ضيف", "ضيوف", "شخص", "أشخاص", "مدعو", "guest", "guests", "people", "pax"]) && num) state.guests = num[0];
-    if (has(["طفل", "أطفال", "kid", "child", "children"]) && num) state.guests = num[0];
+    var gm = s.match(/(\d{1,4})\s*(?:ضيف|ضيوف|شخص|أشخاص|مدعو|guest|guests|people|pax)/);
+    if (!gm) gm = s.match(/(?:ل\s*ـ?\s*|for\s+)(\d{1,4})/);
+    if (gm) state.guests = gm[1];
     ["دبي", "عجمان", "الشارقة", "أبوظبي", "ابوظبي", "رأس الخيمة", "الفجيرة", "أم القيوين",
       "dubai", "ajman", "sharjah", "abu dhabi", "ras al", "fujairah", "umm al"].forEach(function (p) {
       if (s.indexOf(p) > -1 && !state.place) state.place = p;
@@ -791,9 +792,20 @@ const GALLERY = [
       if (s.indexOf(th) > -1 && !state.theme) state.theme = th;
     });
     /* the occasion is whatever she calls it, kept as free text */
-    if (!state.type && input.trim().length >= 3 &&
-        has(["مناسب", "حفل", "احتفال", "عرس", "زفاف", "خطوب", "تخرج", "شرك", "حنة", "حنه", "ميلاد", "عيد", "لمة", "لمّة", "تجميع", "occasion", "celebrat", "party", "event", "wedding", "engag", "graduat", "corporat", "birthday", "henna", "gather"])) {
-      state.type = input.trim().slice(0, 80);
+    if (!state.type) {
+      var OCC = [
+        [/(عيد\s*ميلاد|birthday)/, "عيد ميلاد", "a birthday"],
+        [/(تخرج|graduation)/, "تخرج", "a graduation"],
+        [/(خطوب|engagement)/, "خطوبة", "an engagement"],
+        [/(عرس|زفاف|wedding)/, "عرس", "a wedding"],
+        [/(حنة|حنه|henna)/, "ليلة حنة", "a henna night"],
+        [/(شرك|corporate|company)/, "مناسبة شركة", "a corporate event"],
+        [/(وطني|national day)/, "اليوم الوطني", "National Day"],
+        [/(حفل|مناسب|احتفال|لمّة|لمة|تجميع|party|event|celebrat|occasion|gather)/, "مناسبة", "a celebration"]
+      ];
+      for (var oi = 0; oi < OCC.length; oi++) {
+        if (OCC[oi][0].test(s)) { state.type = ar ? OCC[oi][1] : OCC[oi][2]; break; }
+      }
     }
 
     /* safety and policy branches first */
@@ -877,7 +889,7 @@ const GALLERY = [
       var p2 = PACKAGES.filter(function (x) { return x.id === r.two; })[0];
       state.pkg = r.one;
       return ar
-        ? "لمناسبة " + state.type + " في " + state.place + " يوم " + state.date + " لـ" + state.guests + " ضيف، أقرب باقة هي " + p1[lang].n + " بـ" + p1[lang].p + " درهم، وبديل أكبر هو " + p2[lang].n + " بـ" + p2[lang].p + " درهم.\n\nالباقات دي مبنية على حفلات الأطفال، ولو مناسبتك غير كده بنجهز عرض مخصص. السعر تقديري لحد ما الشركة تأكد الأرقام والتوفر. تحب أجهز لك الطلب على واتساب؟"
+        ? (state.type === "مناسبة" ? "لمناسبتك" : "لمناسبة " + state.type) + " في " + state.place + " يوم " + state.date + " لـ" + state.guests + " ضيف، أقرب باقة هي " + p1[lang].n + " بـ" + p1[lang].p + " درهم، وبديل أكبر هو " + p2[lang].n + " بـ" + p2[lang].p + " درهم.\n\nالباقات دي مبنية على حفلات الأطفال، ولو مناسبتك غير كده بنجهز عرض مخصص. السعر تقديري لحد ما الشركة تأكد الأرقام والتوفر. تحب أجهز لك الطلب على واتساب؟"
         : "For " + state.type + " in " + state.place + " on " + state.date + " for " + state.guests + " guests, the closest fit is " + p1[lang].n + " at AED " + p1[lang].p + ", with a larger alternative in " + p2[lang].n + " at AED " + p2[lang].p + ".\n\nThese packages are built around children's parties, and if your celebration is different we prepare a custom quote. The price is indicative until the company confirms the numbers and availability. Shall I put the request together for WhatsApp?";
     }
 
